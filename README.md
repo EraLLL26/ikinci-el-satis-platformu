@@ -138,16 +138,18 @@ README ve dokümanların güncellenmesi, final demo
 
 7. Klasör Yapısı 
 
-├── README.md 
-├── docs/ 
-│   ├── requirements.md 
-│   └── test-plan.md 
-├── backend/ 
-├── frontend/ 
-└── tests/ 
-    ├── functional/ 
-    ├── e2e/ 
-    └── security/ 
+```text
+├── README.md
+├── docs/
+│   ├── requirements.md
+│   └── test-plan.md
+├── backend/
+├── frontend/
+└── tests/
+    ├── functional/
+    ├── e2e/
+    └── security/
+```
 
 8. Ekip 
 
