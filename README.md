@@ -127,33 +127,14 @@ README ve dokümanların güncellenmesi, final demo
 
 6. Kalite Güvence Kapsamı 
 
-Test Türü 
-
-Açıklama 
-
-Fonksiyonel test 
-
-Tüm modüller için test senaryoları (ID, ön koşul, adımlar, beklenen/gerçekleşen sonuç) 
-
-Sınır değer analizi 
-
-Şifre uzunluğu, fiyat, başlık uzunluğu, görsel boyutu 
-
-Arayüz testi 
-
-Farklı tarayıcı ve ekran boyutları 
-
-Güvenlik testi 
-
-SQL Injection, XSS, yetkisiz erişim, şifre saklama 
-
-Test otomasyonu 
-
-Kritik senaryolar için otomatik testler 
-
-Regresyon testi 
-
-Hata düzeltmeleri sonrası sistemin kararlılığı 
+| Test Türü | Açıklama |
+| :--- | :--- |
+| Fonksiyonel test | Tüm modüller için test senaryoları (ID, ön koşul, adımlar, beklenen/gerçekleşen sonuç) |
+| Sınır değer analizi | Şifre uzunluğu, fiyat, başlık uzunluğu, görsel boyutu |
+| Arayüz testi | Farklı tarayıcı ve ekran boyutları |
+| Güvenlik testi | SQL Injection, XSS, yetkisiz erişim, şifre saklama |
+| Test otomasyonu | Kritik senaryolar için otomatik testler |
+| Regresyon testi | Hata düzeltmeleri sonrası sistemin kararlılığı |
 
 7. Klasör Yapısı 
 
