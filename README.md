@@ -72,69 +72,16 @@ Favori ürün sıralaması / popüler ürün takibi
 
 4. Görev Dağılımı 
 
-Görev / Gereksinim 
-
-Sorumlu 
-
-Etiket 
-
-Proje klasör yapısının ve ana sayfa taslağının oluşturulması 
-
-ORTAK 
-
-setup 
-
-Kullanıcı kayıt, giriş ve profil düzenleme modülünün geliştirilmesi 
-
-Ömer Faruk Eral 
-
- 
-
-development 
-
-Kategori ve fiyata göre arama/filtreleme modülünün geliştirilmesi 
-
-Muhammed İkbal Acar 
-
-development 
-
-İlan ekleme, düzenleme ve silme modülünün geliştirilmesi 
-
-Ömer Faruk Eral 
-
- 
-
-development 
-
-Favoriler, simüle edilmiş sepet/ödeme ve temel admin panelinin yapılması 
-
-Muhammed İkbal Acar 
-
- 
-
-development 
-
-İlan yönetimi ve sepet akışı için fonksiyonel test senaryolarının yazılması/koşulması 
-
-Ömer Faruk Eral 
-
- 
-
-QA / test 
-
-Kullanıcı giriş/kayıt ve filtreleme için sınır değer analizleri ve UI testleri 
-
-Muhammed İkbal Acar 
-
- 
-
-QA / test 
-
-Hata (bug) raporlama ve düzeltme sonrası regresyon testlerinin yapılması 
-
-Ortak 
-
-QA / test 
+| Görev / Gereksinim | Sorumlu | Etiket |
+| :--- | :--- | :--- |
+| Proje klasör yapısının ve ana sayfa taslağının oluşturulması | ORTAK | `setup` |
+| Kullanıcı kayıt, giriş ve profil düzenleme modülünün geliştirilmesi | Ömer Faruk Eral | `development` |
+| Kategori ve fiyata göre arama/filtreleme modülünün geliştirilmesi | Muhammed İkbal Acar | `development` |
+| İlan ekleme, düzenleme ve silme modülünün geliştirilmesi | Ömer Faruk Eral | `development` |
+| Favoriler, simüle edilmiş sepet/ödeme ve temel admin panelinin yapılması | Muhammed İkbal Acar | `development` |
+| İlan yönetimi ve sepet akışı için fonksiyonel test senaryolarının yazılması/koşulması | Ömer Faruk Eral | `QA / test` |
+| Kullanıcı giriş/kayıt ve filtreleme için sınır değer analizleri ve UI testleri | Muhammed İkbal Acar | `QA / test` |
+| Hata (bug) raporlama ve düzeltme sonrası regresyon testlerinin yapılması | Ortak | `QA / test` |
 
 5. Haftalık Çalışma Planı (4 Hafta) 
 
