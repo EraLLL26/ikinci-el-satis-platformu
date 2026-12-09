@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kayıt Ol - ikinciel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div class="auth">
+      <div class="auth-side">
+        <h2>Aramıza katıl</h2>
+        <p>Üye ol, kullanmadığın eşyaları dakikalar içinde satışa çıkar.</p>
+        <ul><li>Ücretsiz üyelik</li><li>Teklif ver, pazarlık yap</li><li>Satıcılarla güvenle sohbet et</li></ul>
+      </div>
+      <div class="auth-form">
+        <h2>Kayıt Ol</h2>
+        <div id="alert" class="alert" role="alert"></div>
+        <form id="register-form" novalidate>
+          <div class="form-group">
+            <label for="fullName">Ad Soyad</label>
+            <input id="fullName" name="fullName" type="text" maxlength="100" autocomplete="name" required>
+            <small class="error" data-for="fullName"></small>
+          </div>
+          <div class="form-group">
+            <label for="email">E-posta</label>
+            <input id="email" name="email" type="email" maxlength="150" autocomplete="email" required>
+            <small class="error" data-for="email"></small>
+          </div>
+          <div class="form-group">
+            <label for="password">Şifre</label>
+            <input id="password" name="password" type="password" maxlength="64" autocomplete="new-password" required>
+            <div class="hint">8-64 karakter, en az bir harf ve bir rakam.</div>
+            <small class="error" data-for="password"></small>
+          </div>
+          <div class="form-group">
+            <label for="password2">Şifre (Tekrar)</label>
+            <input id="password2" name="password2" type="password" maxlength="64" autocomplete="new-password" required>
+            <small class="error" data-for="password2"></small>
+          </div>
+          <button class="btn" type="submit" id="submit-btn">Kayıt Ol</button>
+        </form>
+        <p class="switch">Zaten hesabın var mı? <a href="login.html">Giriş yap</a></p>
+      </div>
+    </div>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>

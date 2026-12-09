@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profilim - ikinciel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <section class="profile-head">
+      <div class="avatar" id="avatar">?</div>
+      <div>
+        <h1 id="head-name">Profilim</h1>
+        <p id="head-email"></p>
+      </div>
+    </section>
+    <div class="profile-grid">
+      <div class="card">
+        <h2>Profil Bilgileri</h2>
+        <div id="alert" class="alert" role="alert"></div>
+        <form id="profile-form" novalidate>
+          <div class="form-group">
+            <label for="email">E-posta</label>
+            <input id="email" type="email" readonly>
+            <div class="hint">E-posta adresi değiştirilemez.</div>
+          </div>
+          <div class="form-group">
+            <label for="fullName">Ad Soyad</label>
+            <input id="fullName" name="fullName" type="text" maxlength="100" required>
+            <small class="error" data-for="fullName"></small>
+          </div>
+          <div class="form-group">
+            <label for="phone">Telefon</label>
+            <input id="phone" name="phone" type="tel" maxlength="20" placeholder="05xx xxx xx xx">
+            <small class="error" data-for="phone"></small>
+          </div>
+          <div class="form-group">
+            <label for="city">Şehir</label>
+            <input id="city" name="city" type="text" maxlength="60">
+            <small class="error" data-for="city"></small>
+          </div>
+          <div class="form-group">
+            <label for="bio">Hakkımda</label>
+            <textarea id="bio" name="bio" maxlength="500"></textarea>
+            <small class="error" data-for="bio"></small>
+          </div>
+          <button class="btn" type="submit" id="profile-btn">Profili Kaydet</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Şifre Değiştir</h2>
+        <div id="alert-pw" class="alert" role="alert"></div>
+        <form id="password-form" novalidate>
+          <div class="form-group">
+            <label for="currentPassword">Mevcut Şifre</label>
+            <input id="currentPassword" name="currentPassword" type="password" maxlength="64" autocomplete="current-password">
+            <small class="error" data-for="currentPassword"></small>
+          </div>
+          <div class="form-group">
+            <label for="newPassword">Yeni Şifre</label>
+            <input id="newPassword" name="newPassword" type="password" maxlength="64" autocomplete="new-password">
+            <div class="hint">8-64 karakter, en az bir harf ve bir rakam.</div>
+            <small class="error" data-for="newPassword"></small>
+          </div>
+          <button class="btn btn-secondary" type="submit" id="pw-btn">Şifreyi Değiştir</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>
