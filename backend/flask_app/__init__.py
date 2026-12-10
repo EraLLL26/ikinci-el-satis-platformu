@@ -12,6 +12,7 @@ from werkzeug.exceptions import BadRequest
 from .db import DEFAULT_DB_PATH, close_db, init_db
 from .routes.auth import auth_bp, users_bp
 from .routes.categories import categories_bp
+from .routes.favorites import favorites_bp
 from .routes.listings import listings_bp
 from .seed import seed_database
 
@@ -42,6 +43,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     app.register_blueprint(users_bp)
     app.register_blueprint(categories_bp)
     app.register_blueprint(listings_bp)
+    app.register_blueprint(favorites_bp)
 
     # Güvenlik başlıkları
     @app.after_request
