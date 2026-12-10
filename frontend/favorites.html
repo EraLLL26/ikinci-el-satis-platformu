@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Favorilerim - ikinciel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="fav-head">
+      <div class="fav-head-info">
+        <div class="fav-badge-icon" aria-hidden="true">♥</div>
+        <div>
+          <h1>Favorilerim <span class="fav-total-pill" id="fav-total">0</span></h1>
+          <p>Beğendiğin ilanları takip et, öncelik sıranı belirle ve kaydet.</p>
+        </div>
+      </div>
+
+      <div class="fav-toolbar">
+        <label class="sr-only" for="fav-sort">Favori sıralama</label>
+        <select id="fav-sort" aria-label="Favori sıralama">
+          <option value="custom">Özel Sıram</option>
+          <option value="popular">Popülerlik (En Çok Favori)</option>
+          <option value="newest">En Yeni Eklenen</option>
+          <option value="price_asc">Fiyat: Düşükten Yükseğe</option>
+          <option value="price_desc">Fiyat: Yüksekten Düşüğe</option>
+        </select>
+        <button type="button" class="btn-red" id="save-order-btn" disabled>Sıralamayı Kaydet</button>
+      </div>
+    </section>
+
+    <div id="fav-alert" class="alert" role="alert"></div>
+
+    <div id="fav-list" class="fav-list" aria-live="polite"></div>
+
+    <div id="fav-empty" class="empty-state" hidden>
+      <div class="empty-icon">♡</div>
+      <h3>Henüz favori ilanın yok</h3>
+      <p>Beğendiğin ürünlerin üzerindeki kalp ikonuna tıklayarak favorilerine ekleyebilirsin.</p>
+      <a class="btn-red" href="index.html">İlanları Keşfet</a>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/catalog-shared.js"></script>
+  <script src="js/favorites.js"></script>
+</body>
+</html>
