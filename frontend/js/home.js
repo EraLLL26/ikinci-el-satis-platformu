@@ -1,36 +1,552 @@
-renderNav();
+const state = {
+  q: '',
+  categoryId: '',
+  minPrice: '',
+  maxPrice: '',
+  city: '',
+  condition: '',
+  sort: 'popular',
+  page: 1,
+  limit: 12,
+  me: null,
+  demoMode: false,
+  categories: [...DEMO_CATEGORIES],
+  items: [],
+  activeModalItem: null,
+};
 
-// Örnek ilanlar. İlan modülü bitince bu liste API'den (GET /api/listings) gelecek.
-// favs = favori sayısı (popülerlik ölçütü)
-const PRODUCTS = [
-  { icon: '📱', bg: '#e3f2fd', price: 12500, title: 'iPhone 12 128GB, temiz', city: 'Ankara', when: 'Bugün', favs: 48 },
-  { icon: '🚲', bg: '#e8f5e9', price: 2750, title: 'Dağ bisikleti 26 jant', city: 'İzmir', when: 'Bugün', favs: 31 },
-  { icon: '💻', bg: '#fce4ec', price: 18900, title: 'Laptop i7 16GB RAM', city: 'Ankara', when: 'Bugün', favs: 76 },
-  { icon: '🛋️', bg: '#fff3e0', price: 3200, title: "3'lü koltuk takımı", city: 'İstanbul', when: 'Dün', favs: 22 },
-  { icon: '🎮', bg: '#ede9fe', price: 19750, title: 'PlayStation 5 + 2 kol', city: 'Bursa', when: 'Bugün', favs: 64 },
-  { icon: '👟', bg: '#f3e5f5', price: 850, title: 'Spor ayakkabı 42 numara', city: 'Bursa', when: '2 gün önce', favs: 9 },
-  { icon: '🏍️', bg: '#dbeafe', price: 95000, title: '125cc scooter, düşük km', city: 'Antalya', when: 'Dün', favs: 53 },
-  { icon: '☕', bg: '#fef3c7', price: 1900, title: 'Kahve makinesi, az kullanılmış', city: 'Ankara', when: 'Bugün', favs: 17 },
-  { icon: '🧸', bg: '#e0f7fa', price: 450, title: 'Bebek arabası', city: 'Antalya', when: '3 gün önce', favs: 6 },
-  { icon: '🎸', bg: '#efebe9', price: 4100, title: 'Akustik gitar + kılıf', city: 'İstanbul', when: 'Bugün', favs: 27 },
-  { icon: '🚗', bg: '#e0e7ff', price: 685000, title: 'Audi A6 2.0 TDI, hasarsız', city: 'Ankara', when: 'Bugün', favs: 88 },
-  { icon: '📚', bg: '#fffde7', price: 300, title: 'Üniversite ders kitapları seti', city: 'Konya', when: 'Dün', favs: 4 },
-];
+const SORT_LABELS = {
+  popular: 'Popülerlik sırasına göre',
+  newest: 'En yeni ilanlar önce',
+  price_asc: 'Fiyat: düşükten yükseğe',
+  price_desc: 'Fiyat: yüksekten düşüğe',
+};
 
 const grid = document.getElementById('product-grid');
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const filterForm = document.getElementById('filter-form');
+const filterError = document.getElementById('filter-error');
+const activeFiltersBox = document.getElementById('active-filters');
+const resultCountEl = document.getElementById('result-count');
+const resultsHeading = document.getElementById('results-heading');
+const resultsSubtitle = document.getElementById('results-subtitle');
+const emptyState = document.getElementById('empty-state');
+const paginationEl = document.getElementById('pagination');
+const modeNote = document.getElementById('mode-note');
 
-// Popülerlik sırası: favori sayısı çoktan aza
-[...PRODUCTS].sort((a, b) => b.favs - a.favs).forEach((p, i) => {
-  const card = el('article', 'item');
-  const img = el('div', 'item-img', p.icon);
-  img.style.background = p.bg;
-  if (i < 3) img.appendChild(el('span', 'badge', '🔥 Popüler'));
-  img.appendChild(el('div', 'item-fav', '♥ ' + p.favs));
-  const body = el('div', 'item-body');
-  body.appendChild(el('div', 'item-price', p.price.toLocaleString('tr-TR') + ' ₺'));
-  body.appendChild(el('div', 'item-title', p.title));
-  body.appendChild(el('div', 'item-meta', p.city + ' · ' + p.when));
-  card.append(img, body);
-  grid.appendChild(card);
+const catSelect = document.getElementById('filter-category');
+const minInput = document.getElementById('filter-min-price');
+const maxInput = document.getElementById('filter-max-price');
+const cityInput = document.getElementById('filter-city');
+const condSelect = document.getElementById('filter-condition');
+const sortSelect = document.getElementById('filter-sort');
+
+// Modal elemanları
+const modalEl = document.getElementById('listing-modal');
+const modalCloseBtn = document.getElementById('modal-close-btn');
+const modalMedia = document.getElementById('modal-media');
+const modalBadges = document.getElementById('modal-badges');
+const modalPrice = document.getElementById('modal-price');
+const modalTitle = document.getElementById('modal-title');
+const modalDesc = document.getElementById('modal-desc');
+const modalSeller = document.getElementById('modal-seller');
+const modalCity = document.getElementById('modal-city');
+const modalDate = document.getElementById('modal-date');
+const modalFavText = document.getElementById('modal-fav-text');
+const modalFavBtn = document.getElementById('modal-fav-btn');
+
+function readUrlIntoState() {
+  const params = new URLSearchParams(location.search);
+  state.q = (params.get('q') || '').trim();
+  state.categoryId = params.get('categoryId') || '';
+  state.minPrice = params.get('minPrice') || '';
+  state.maxPrice = params.get('maxPrice') || '';
+  state.city = (params.get('city') || '').trim();
+  state.condition = params.get('condition') || '';
+  state.sort = params.get('sort') || 'popular';
+  state.page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
+}
+
+function syncControlsFromState() {
+  const searchInput = document.getElementById('search-input');
+  if (searchInput) searchInput.value = state.q;
+  catSelect.value = state.categoryId;
+  minInput.value = state.minPrice;
+  maxInput.value = state.maxPrice;
+  cityInput.value = state.city;
+  condSelect.value = state.condition;
+  sortSelect.value = state.sort;
+  setActiveHeaderCategory(state.categoryId);
+}
+
+function syncUrlFromState() {
+  const params = new URLSearchParams();
+  if (state.q) params.set('q', state.q);
+  if (state.categoryId) params.set('categoryId', state.categoryId);
+  if (state.minPrice !== '') params.set('minPrice', state.minPrice);
+  if (state.maxPrice !== '') params.set('maxPrice', state.maxPrice);
+  if (state.city) params.set('city', state.city);
+  if (state.condition) params.set('condition', state.condition);
+  if (state.sort && state.sort !== 'popular') params.set('sort', state.sort);
+  if (state.page > 1) params.set('page', String(state.page));
+  const qs = params.toString();
+  history.replaceState(null, '', qs ? '?' + qs : location.pathname);
+}
+
+function validateClientFilters() {
+  hideAlert(filterError);
+  const minRaw = state.minPrice;
+  const maxRaw = state.maxPrice;
+  const minVal = minRaw !== '' ? Number(minRaw) : null;
+  const maxVal = maxRaw !== '' ? Number(maxRaw) : null;
+
+  if (state.q.length > 100) {
+    showAlert(filterError, 'Arama metni en fazla 100 karakter olabilir.', 'error');
+    return false;
+  }
+  if (minVal !== null && (!Number.isFinite(minVal) || minVal < 0 || minVal > 10000000)) {
+    showAlert(filterError, 'Minimum fiyat 0 ile 10.000.000 ₺ arasında olmalıdır.', 'error');
+    return false;
+  }
+  if (maxVal !== null && (!Number.isFinite(maxVal) || maxVal < 0 || maxVal > 10000000)) {
+    showAlert(filterError, 'Maksimum fiyat 0 ile 10.000.000 ₺ arasında olmalıdır.', 'error');
+    return false;
+  }
+  if (minVal !== null && maxVal !== null && minVal > maxVal) {
+    showAlert(filterError, 'Minimum fiyat, maksimum fiyattan büyük olamaz.', 'error');
+    return false;
+  }
+  return true;
+}
+
+function populateCategorySelect(categories) {
+  const current = state.categoryId;
+  catSelect.textContent = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = '';
+  allOpt.textContent = 'Tüm Kategoriler';
+  catSelect.appendChild(allOpt);
+
+  categories.forEach((c) => {
+    const opt = document.createElement('option');
+    opt.value = String(c.id);
+    opt.textContent = typeof c.listingCount === 'number' ? `${c.name} (${c.listingCount})` : c.name;
+    catSelect.appendChild(opt);
+  });
+  catSelect.value = current;
+}
+
+function filterDemoListings() {
+  const isLoggedIn = Boolean(state.me);
+  const favIds = isLoggedIn ? new Set(getDemoFavIds()) : new Set();
+  const qLower = state.q.toLocaleLowerCase('tr-TR');
+  const cityLower = state.city.toLocaleLowerCase('tr-TR');
+  const minVal = state.minPrice !== '' ? Number(state.minPrice) : null;
+  const maxVal = state.maxPrice !== '' ? Number(state.maxPrice) : null;
+
+  let list = DEMO_LISTINGS.map((item) => {
+    const isFav = isLoggedIn && favIds.has(item.id);
+    const defaultFav = [11, 3, 5, 1].includes(item.id);
+    const delta = isLoggedIn ? ((isFav ? 1 : 0) - (defaultFav ? 1 : 0)) : 0;
+    return {
+      ...item,
+      favoriteCount: Math.max(0, item.favoriteCount + delta),
+      isFavorited: isFav,
+    };
+  });
+
+  if (qLower) {
+    list = list.filter((p) =>
+      p.title.toLocaleLowerCase('tr-TR').includes(qLower) ||
+      p.description.toLocaleLowerCase('tr-TR').includes(qLower) ||
+      p.categoryName.toLocaleLowerCase('tr-TR').includes(qLower)
+    );
+  }
+  if (state.categoryId) {
+    list = list.filter((p) => String(p.categoryId) === String(state.categoryId));
+  }
+  if (minVal !== null) list = list.filter((p) => p.price >= minVal);
+  if (maxVal !== null) list = list.filter((p) => p.price <= maxVal);
+  if (cityLower) list = list.filter((p) => p.city.toLocaleLowerCase('tr-TR').includes(cityLower));
+  if (state.condition) list = list.filter((p) => p.condition === state.condition);
+
+  if (state.sort === 'price_asc') list.sort((a, b) => a.price - b.price);
+  else if (state.sort === 'price_desc') list.sort((a, b) => b.price - a.price);
+  else if (state.sort === 'newest') list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  else list.sort((a, b) => b.favoriteCount - a.favoriteCount);
+
+  const total = list.length;
+  const totalPages = Math.max(1, Math.ceil(total / state.limit));
+  const safePage = Math.min(state.page, totalPages);
+  const start = (safePage - 1) * state.limit;
+  return {
+    items: list.slice(start, start + state.limit),
+    total,
+    page: safePage,
+    totalPages,
+  };
+}
+
+function renderActiveFilterChips() {
+  activeFiltersBox.textContent = '';
+  const chips = [];
+
+  if (state.q) chips.push({ label: 'Arama: "' + state.q + '"', clear: () => { state.q = ''; } });
+  if (state.categoryId) {
+    const cat = state.categories.find((c) => String(c.id) === String(state.categoryId));
+    chips.push({ label: 'Kategori: ' + (cat ? cat.name : '#' + state.categoryId), clear: () => { state.categoryId = ''; } });
+  }
+  if (state.minPrice !== '') chips.push({ label: 'Min: ' + formatPrice(state.minPrice), clear: () => { state.minPrice = ''; } });
+  if (state.maxPrice !== '') chips.push({ label: 'Max: ' + formatPrice(state.maxPrice), clear: () => { state.maxPrice = ''; } });
+  if (state.city) chips.push({ label: 'Şehir: ' + state.city, clear: () => { state.city = ''; } });
+  if (state.condition) {
+    chips.push({ label: 'Durum: ' + (CONDITION_LABELS[state.condition] || state.condition), clear: () => { state.condition = ''; } });
+  }
+
+  chips.forEach((chip) => {
+    const pill = createEl('span', 'filter-chip');
+    pill.appendChild(document.createTextNode(chip.label + ' '));
+    const btn = createEl('button', 'chip-x', '×');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', chip.label + ' filtresini kaldır');
+    btn.addEventListener('click', () => {
+      chip.clear();
+      state.page = 1;
+      syncControlsFromState();
+      loadListings();
+    });
+    pill.appendChild(btn);
+    activeFiltersBox.appendChild(pill);
+  });
+}
+
+function renderProducts(items, total, page, totalPages) {
+  state.items = items;
+  grid.textContent = '';
+
+  const selectedCat = state.categories.find((c) => String(c.id) === String(state.categoryId));
+  resultsHeading.textContent = selectedCat ? selectedCat.name + ' İlanları' : (state.q ? `"${state.q}" için sonuçlar` : 'Öne Çıkan İlanlar');
+  resultsSubtitle.textContent = SORT_LABELS[state.sort] || SORT_LABELS.popular;
+  resultCountEl.textContent = total + ' ilan bulundu';
+
+  if (!items.length) {
+    emptyState.hidden = false;
+    paginationEl.hidden = true;
+    return;
+  }
+  emptyState.hidden = true;
+
+  items.forEach((p, idx) => {
+    const card = createEl('article', 'item');
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', p.title + ' ilan detayını aç');
+
+    const visual = getCategoryVisual(p);
+    const imgWrap = createEl('div', 'item-img');
+    imgWrap.style.background = visual.bg;
+    if (p.imageUrl) {
+      const img = document.createElement('img');
+      img.src = p.imageUrl;
+      img.alt = p.title;
+      imgWrap.appendChild(img);
+    } else {
+      imgWrap.appendChild(createEl('span', 'item-emoji', visual.icon));
+    }
+
+    if (state.sort === 'popular' && page === 1 && idx < 3 && p.favoriteCount > 0) {
+      imgWrap.appendChild(createEl('span', 'badge', '🔥 Popüler'));
+    }
+
+    if (p.condition && CONDITION_LABELS[p.condition]) {
+      imgWrap.appendChild(createEl('span', 'cond-badge', CONDITION_LABELS[p.condition]));
+    }
+
+    const favBtn = createEl('button', 'item-fav-btn' + (p.isFavorited ? ' active' : ''));
+    favBtn.type = 'button';
+    favBtn.setAttribute('aria-pressed', String(Boolean(p.isFavorited)));
+    favBtn.setAttribute('aria-label', p.isFavorited ? 'Favorilerden çıkar' : 'Favorilere ekle');
+    favBtn.textContent = (p.isFavorited ? '♥ ' : '♡ ') + p.favoriteCount;
+    favBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFavorite(p);
+    });
+    imgWrap.appendChild(favBtn);
+
+    const body = createEl('div', 'item-body');
+    body.appendChild(createEl('div', 'item-price', formatPrice(p.price)));
+    body.appendChild(createEl('div', 'item-title', p.title));
+
+    const meta = createEl('div', 'item-meta');
+    meta.appendChild(createEl('span', 'item-cat-tag', p.categoryName));
+    meta.appendChild(document.createTextNode(' · ' + (p.city || 'Türkiye') + ' · ' + formatRelativeDate(p)));
+    body.appendChild(meta);
+
+    card.append(imgWrap, body);
+    card.addEventListener('click', () => openDetailModal(p));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openDetailModal(p);
+      }
+    });
+    grid.appendChild(card);
+  });
+
+  renderPagination(page, totalPages);
+}
+
+function renderPagination(page, totalPages) {
+  paginationEl.textContent = '';
+  if (totalPages <= 1) {
+    paginationEl.hidden = true;
+    return;
+  }
+  paginationEl.hidden = false;
+
+  const mkBtn = (label, targetPage, disabled, active) => {
+    const b = createEl('button', 'page-btn' + (active ? ' active' : ''), label);
+    b.type = 'button';
+    b.disabled = disabled;
+    b.addEventListener('click', () => {
+      state.page = targetPage;
+      loadListings();
+      document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
+    });
+    return b;
+  };
+
+  paginationEl.appendChild(mkBtn('← Önceki', page - 1, page <= 1, false));
+  for (let i = 1; i <= totalPages; i += 1) {
+    paginationEl.appendChild(mkBtn(String(i), i, false, i === page));
+  }
+  paginationEl.appendChild(mkBtn('Sonraki →', page + 1, page >= totalPages, false));
+}
+
+async function toggleFavorite(item) {
+  if (!state.me) {
+    showToast('Favorilere eklemek için giriş yapmalısınız. Giriş sayfasına yönlendiriliyorsunuz...', 'error');
+    setTimeout(() => { location.href = 'login.html'; }, 1000);
+    return;
+  }
+
+  if (state.demoMode) {
+    const ids = getDemoFavIds();
+    const exists = ids.includes(item.id);
+    const nextIds = exists ? ids.filter((id) => id !== item.id) : [...ids, item.id];
+    setDemoFavIds(nextIds);
+    item.isFavorited = !exists;
+    item.favoriteCount = Math.max(0, item.favoriteCount + (exists ? -1 : 1));
+    showToast(exists ? 'İlan favorilerden çıkarıldı.' : 'İlan favorilere eklendi ♥', exists ? 'info' : 'success');
+    if (state.activeModalItem && state.activeModalItem.id === item.id) {
+      updateModalFavUi(item);
+    }
+    loadListings();
+    return;
+  }
+
+  try {
+    const method = item.isFavorited ? 'DELETE' : 'POST';
+    const res = await api('/favorites/' + item.id, { method });
+    item.isFavorited = res.isFavorited;
+    item.favoriteCount = res.favoriteCount;
+    showToast(res.message, res.isFavorited ? 'success' : 'info');
+    if (state.activeModalItem && state.activeModalItem.id === item.id) {
+      updateModalFavUi(item);
+    }
+    loadListings();
+  } catch (err) {
+    if (err.status === 401) {
+      showToast('Favorilere eklemek için giriş yapmalısınız. Yönlendiriliyorsunuz...', 'error');
+      setTimeout(() => { location.href = 'login.html'; }, 1000);
+      return;
+    }
+    showToast(err.message || 'Favori işlemi başarısız.', 'error');
+  }
+}
+
+function updateModalFavUi(item) {
+  modalFavText.textContent = item.favoriteCount + ' kişi favoriledi';
+  const modalFavLink = document.querySelector('.modal-fav-link');
+  if (!state.me) {
+    modalFavBtn.textContent = 'Giriş Yap ve Favorile';
+    modalFavBtn.classList.remove('btn-secondary');
+    if (modalFavLink) modalFavLink.hidden = true;
+    return;
+  }
+  if (modalFavLink) modalFavLink.hidden = false;
+  modalFavBtn.textContent = item.isFavorited ? '♥ Favorilerden Çıkar' : '♡ Favorilere Ekle';
+  modalFavBtn.classList.toggle('btn-secondary', Boolean(item.isFavorited));
+}
+
+async function openDetailModal(summaryItem) {
+  let item = summaryItem;
+  if (!state.demoMode) {
+    try {
+      item = await api('/listings/' + summaryItem.id);
+    } catch { /* özet veri ile devam */ }
+  }
+  state.activeModalItem = item;
+
+  const visual = getCategoryVisual(item);
+  modalMedia.textContent = '';
+  modalMedia.style.background = visual.bg;
+  if (item.imageUrl) {
+    const img = document.createElement('img');
+    img.src = item.imageUrl;
+    img.alt = item.title;
+    modalMedia.appendChild(img);
+  } else {
+    modalMedia.appendChild(createEl('span', 'modal-emoji', visual.icon));
+  }
+
+  modalBadges.textContent = '';
+  modalBadges.appendChild(createEl('span', 'pill-tag', item.categoryName));
+  if (item.condition && CONDITION_LABELS[item.condition]) {
+    modalBadges.appendChild(createEl('span', 'pill-tag pill-muted', CONDITION_LABELS[item.condition]));
+  }
+
+  modalPrice.textContent = formatPrice(item.price);
+  modalTitle.textContent = item.title;
+  modalDesc.textContent = item.description || 'Satıcı ek açıklama girmemiş.';
+  modalSeller.textContent = item.sellerName || 'Kayıtlı Satıcı';
+  modalCity.textContent = item.city || 'Belirtilmemiş';
+  modalDate.textContent = formatRelativeDate(item);
+  updateModalFavUi(item);
+
+  modalEl.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDetailModal() {
+  modalEl.hidden = true;
+  state.activeModalItem = null;
+  document.body.style.overflow = '';
+}
+
+async function loadListings() {
+  if (!validateClientFilters()) return;
+  syncUrlFromState();
+  renderActiveFilterChips();
+
+  const qs = new URLSearchParams();
+  if (state.q) qs.set('q', state.q);
+  if (state.categoryId) qs.set('categoryId', state.categoryId);
+  if (state.minPrice !== '') qs.set('minPrice', state.minPrice);
+  if (state.maxPrice !== '') qs.set('maxPrice', state.maxPrice);
+  if (state.city) qs.set('city', state.city);
+  if (state.condition) qs.set('condition', state.condition);
+  qs.set('sort', state.sort);
+  qs.set('page', String(state.page));
+  qs.set('limit', String(state.limit));
+
+  try {
+    const data = await api('/listings?' + qs.toString());
+    state.demoMode = false;
+    modeNote.hidden = true;
+    renderProducts(data.items, data.total, data.page, data.totalPages);
+  } catch (err) {
+    if (err.status === 400) {
+      const firstErr = Object.values(err.errors || {})[0] || err.message;
+      showAlert(filterError, firstErr, 'error');
+      return;
+    }
+    // Veritabanı / API henüz başlatılmadıysa çevrimdışı demo moduna geç
+    state.demoMode = true;
+    modeNote.hidden = false;
+    modeNote.textContent = 'Önizleme modu: Backend/SQL Server bağlı olmadığı için örnek ilanlar gösteriliyor. Arama, filtreleme, sıralama ve favoriler canlı çalışır.';
+    const demo = filterDemoListings();
+    renderProducts(demo.items, demo.total, demo.page, demo.totalPages);
+  }
+}
+
+function resetAllFilters() {
+  state.q = '';
+  state.categoryId = '';
+  state.minPrice = '';
+  state.maxPrice = '';
+  state.city = '';
+  state.condition = '';
+  state.sort = 'popular';
+  state.page = 1;
+  hideAlert(filterError);
+  syncControlsFromState();
+  loadListings();
+}
+
+// Olay dinleyicileri
+filterForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const searchInput = document.getElementById('search-input');
+  state.q = searchInput ? searchInput.value.trim() : state.q;
+  state.categoryId = catSelect.value;
+  state.minPrice = minInput.value.trim();
+  state.maxPrice = maxInput.value.trim();
+  state.city = cityInput.value.trim();
+  state.condition = condSelect.value;
+  state.sort = sortSelect.value;
+  state.page = 1;
+  setActiveHeaderCategory(state.categoryId);
+  loadListings();
 });
+
+sortSelect.addEventListener('change', () => {
+  state.sort = sortSelect.value;
+  state.page = 1;
+  loadListings();
+});
+
+catSelect.addEventListener('change', () => {
+  state.categoryId = catSelect.value;
+  state.page = 1;
+  setActiveHeaderCategory(state.categoryId);
+  loadListings();
+});
+
+condSelect.addEventListener('change', () => {
+  state.condition = condSelect.value;
+  state.page = 1;
+  loadListings();
+});
+
+document.getElementById('clear-filter-btn').addEventListener('click', resetAllFilters);
+document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
+
+window.addEventListener('ikinciel:search', (e) => {
+  state.q = (e.detail && e.detail.q) || '';
+  state.page = 1;
+  loadListings();
+});
+
+window.addEventListener('ikinciel:category', (e) => {
+  state.categoryId = (e.detail && e.detail.categoryId) || '';
+  state.page = 1;
+  syncControlsFromState();
+  loadListings();
+});
+
+modalCloseBtn.addEventListener('click', closeDetailModal);
+modalEl.addEventListener('click', (e) => {
+  if (e.target === modalEl) closeDetailModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !modalEl.hidden) closeDetailModal();
+});
+modalFavBtn.addEventListener('click', () => {
+  if (state.activeModalItem) toggleFavorite(state.activeModalItem);
+});
+
+(async function init() {
+  state.me = await renderNav();
+  readUrlIntoState();
+
+  try {
+    const catRes = await api('/categories');
+    if (catRes && Array.isArray(catRes.categories) && catRes.categories.length) {
+      state.categories = catRes.categories;
+    }
+  } catch { /* varsayılan DEMO_CATEGORIES kalır */ }
+
+  populateCategorySelect(state.categories);
+  syncControlsFromState();
+  await loadListings();
+})();
