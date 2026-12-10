@@ -15,20 +15,127 @@
       <img src="img/hero.svg" alt="ikinciel ikinci el alışveriş platformu">
       <div class="hero-text">
         <h1>Kullanmadığın eşyalar<br>yeni sahibini bulsun</h1>
-        <p>Ücretsiz ilan ver, güvenle al ve sat.</p>
-        <a class="btn-red" href="#">+ İlan Ver</a>
+        <p>Ücretsiz ilan ver, kategori ve fiyata göre ara, favorilerini takip et.</p>
+        <div class="hero-cta">
+          <a class="btn-red" href="#catalog-section">İlanları Keşfet</a>
+        </div>
       </div>
     </section>
 
+    <!-- Arama, Filtreleme ve Sıralama Paneli (Hafta 2) -->
+    <section class="filter-panel" id="catalog-section" aria-label="İlan filtreleme">
+      <form id="filter-form" class="filter-grid" novalidate>
+        <div class="filter-field">
+          <label for="filter-category">Kategori</label>
+          <select id="filter-category" name="categoryId">
+            <option value="">Tüm Kategoriler</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-min-price">Min Fiyat (₺)</label>
+          <input id="filter-min-price" name="minPrice" type="number" min="0" max="10000000" step="1" placeholder="Örn. 500">
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-max-price">Max Fiyat (₺)</label>
+          <input id="filter-max-price" name="maxPrice" type="number" min="0" max="10000000" step="1" placeholder="Örn. 25000">
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-city">Şehir</label>
+          <input id="filter-city" name="city" type="text" maxlength="60" list="city-list" placeholder="Tümü">
+          <datalist id="city-list">
+            <option value="Ankara"></option>
+            <option value="İstanbul"></option>
+            <option value="İzmir"></option>
+            <option value="Bursa"></option>
+            <option value="Antalya"></option>
+            <option value="Konya"></option>
+          </datalist>
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-condition">Ürün Durumu</label>
+          <select id="filter-condition" name="condition">
+            <option value="">Tümü</option>
+            <option value="New">Sıfır</option>
+            <option value="LikeNew">Sıfır Gibi</option>
+            <option value="Good">İyi</option>
+            <option value="Fair">İdare Eder</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-sort">Sıralama</label>
+          <select id="filter-sort" name="sort">
+            <option value="popular">Popülerlik (En Çok Favori)</option>
+            <option value="newest">En Yeni İlanlar</option>
+            <option value="price_asc">Fiyat: Düşükten Yükseğe</option>
+            <option value="price_desc">Fiyat: Yüksekten Düşüğe</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn-filter" id="apply-filter-btn">Filtrele</button>
+          <button type="button" class="btn-clear" id="clear-filter-btn">Temizle</button>
+        </div>
+      </form>
+
+      <div id="filter-error" class="alert alert-error" role="alert"></div>
+      <div id="active-filters" class="active-filters" aria-label="Aktif filtreler"></div>
+    </section>
+
     <div class="section-head">
-      <h2>Yeni Eklenen Ürünler</h2>
-      <span>Popülerlik sırasına göre</span>
+      <div class="section-head-left">
+        <h2 id="results-heading">Öne Çıkan İlanlar</h2>
+        <span id="results-subtitle">Popülerlik sırasına göre</span>
+      </div>
+      <span class="result-count" id="result-count">Yükleniyor...</span>
     </div>
-    <div class="grid" id="product-grid"></div>
-    <p class="demo-note">Bu ilanlar örnek veridir. Gerçek ilanlar, ilan modülü tamamlanınca buraya gelecek.</p>
+
+    <div class="grid" id="product-grid" aria-live="polite"></div>
+
+    <div id="empty-state" class="empty-state" hidden>
+      <div class="empty-icon">🔍</div>
+      <h3>Aradığınız kriterlere uygun ilan bulunamadı</h3>
+      <p>Fiyat aralığını genişletmeyi veya farklı bir anahtar kelime denemeyi deneyin.</p>
+      <button type="button" class="btn-soft" id="empty-reset-btn">Tüm Filtreleri Temizle</button>
+    </div>
+
+    <nav class="pagination" id="pagination" aria-label="Sayfalama" hidden></nav>
+
+    <p class="demo-note" id="mode-note" hidden></p>
   </main>
 
+  <!-- İlan Detay Modalı -->
+  <div class="modal-backdrop" id="listing-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modal-close-btn" aria-label="Kapat">✕</button>
+      <div class="modal-body">
+        <div class="modal-media" id="modal-media"></div>
+        <div class="modal-info">
+          <div class="modal-badges" id="modal-badges"></div>
+          <div class="modal-price" id="modal-price"></div>
+          <h2 id="modal-title"></h2>
+          <p class="modal-desc" id="modal-desc"></p>
+          <dl class="modal-meta">
+            <div><dt>Satıcı</dt><dd id="modal-seller"></dd></div>
+            <div><dt>Konum</dt><dd id="modal-city"></dd></div>
+            <div><dt>Yayınlanma</dt><dd id="modal-date"></dd></div>
+            <div><dt>Favori</dt><dd id="modal-fav-text"></dd></div>
+          </dl>
+          <div class="modal-actions">
+            <button type="button" class="btn" id="modal-fav-btn">♡ Favorilere Ekle</button>
+            <a class="btn-soft modal-fav-link" href="favorites.html">Favorilerime Git</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/api.js"></script>
+  <script src="js/catalog-shared.js"></script>
   <script src="js/home.js"></script>
 </body>
 </html>
