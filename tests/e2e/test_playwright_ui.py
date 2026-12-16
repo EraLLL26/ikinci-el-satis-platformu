@@ -115,7 +115,7 @@ def test_full_auth_favorite_reorder_and_logout_flow(page, live_server_url: str):
     page.wait_for_function("document.querySelectorAll('#product-grid .item-fav-btn.active').length === 2")
 
     # 4. Favorilerim sayfasına git ve 2. sıradakini 1. sıraya taşı + kaydet
-    page.click("a.btn-fav-nav")
+    page.click("a[href='favorites.html']")
     page.wait_for_url("**/favorites.html")
     page.wait_for_selector(".fav-row")
     assert page.locator(".fav-row").count() == 2
