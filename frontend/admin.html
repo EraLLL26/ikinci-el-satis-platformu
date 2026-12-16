@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Paneli - ikinciel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section id="admin-forbidden" class="empty-state" hidden>
+      <div class="empty-icon">🔒</div>
+      <h3>403 — Yönetici Yetkisi Gerekli</h3>
+      <p>Bu yönetim paneline yalnızca <strong>Admin</strong> rolüne sahip hesaplar erişebilir.</p>
+      <a class="btn-red" href="index.html">Ana Sayfaya Dön</a>
+    </section>
+
+    <div id="admin-shell" hidden>
+      <section class="fav-head">
+        <div class="fav-head-info">
+          <div class="fav-badge-icon admin-icon" aria-hidden="true">🛡</div>
+          <div>
+            <h1>Yönetici Paneli</h1>
+            <p>Kullanıcılar, kategori satış raporu, sohbet denetimi, yasaklı kelimeler, şikayetler ve popüler ürünler.</p>
+          </div>
+        </div>
+        <button type="button" class="btn-soft" id="admin-refresh-btn">Verileri Yenile</button>
+      </section>
+
+      <div id="admin-alert" class="alert" role="alert"></div>
+
+      <!-- KPI Kartları -->
+      <section class="kpi-grid" id="kpi-grid" aria-label="Özet istatistikler"></section>
+
+      <!-- Sekmeler -->
+      <nav class="admin-tabs" role="tablist" aria-label="Admin modülleri">
+        <button type="button" class="admin-tab active" data-tab="users" role="tab">Kullanıcılar</button>
+        <button type="button" class="admin-tab" data-tab="sales" role="tab">Kategori Satış Raporu</button>
+        <button type="button" class="admin-tab" data-tab="chats" role="tab">Sohbet &amp; Yasaklı Kelimeler</button>
+        <button type="button" class="admin-tab" data-tab="complaints" role="tab">Şikayetler / Raporlar</button>
+        <button type="button" class="admin-tab" data-tab="popular" role="tab">Popüler Ürünler</button>
+      </nav>
+
+      <!-- 1. Kullanıcılar -->
+      <section class="admin-pane" id="pane-users">
+        <div class="pane-head">
+          <h2>Kullanıcılar Listesi ve Engelleme</h2>
+          <input type="search" id="user-search" class="admin-search" placeholder="Ad veya e-posta ara...">
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Ad Soyad</th>
+                <th>E-posta</th>
+                <th>Şehir</th>
+                <th>Rol</th>
+                <th>İlan / Sipariş</th>
+                <th>Durum</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. Kategori Satış Raporu -->
+      <section class="admin-pane" id="pane-sales" hidden>
+        <div class="pane-head">
+          <h2>Hangi Kategoriden Ne Satıldı Raporu</h2>
+          <span class="result-count" id="sales-total-pill">Toplam: 0 ₺</span>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Kategori</th>
+                <th>Satılan Adet</th>
+                <th>Toplam Ciro</th>
+                <th>Ortalama Fiyat</th>
+                <th>Pay</th>
+              </tr>
+            </thead>
+            <tbody id="sales-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-heading">Son Tamamlanan Satışlar</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Sipariş</th>
+                <th>Ürün</th>
+                <th>Kategori</th>
+                <th>Satıcı</th>
+                <th>Alıcı</th>
+                <th>Satış Fiyatı</th>
+              </tr>
+            </thead>
+            <tbody id="recent-sales-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Sohbet Görüntüleme ve Yasaklı Kelime Analizi -->
+      <section class="admin-pane" id="pane-chats" hidden>
+        <div class="card banned-words-box">
+          <div class="pane-head">
+            <h2>Yasaklı (Kısıtlı) Kelime Yönetimi</h2>
+            <button type="button" class="btn-red" id="scan-chats-btn">Sohbetleri Tara</button>
+          </div>
+          <form id="banned-word-form" class="banned-word-form">
+            <input id="new-banned-word" type="text" maxlength="50" placeholder="Yeni yasaklı kelime ekle (örn. sahte, kapora)">
+            <button type="submit" class="btn-filter">Kelime Ekle</button>
+          </form>
+          <div id="banned-words-list" class="active-filters"></div>
+        </div>
+
+        <h2 class="sub-heading">Kullanıcı Sohbetleri ve İhlal Tespiti</h2>
+        <div id="conversations-list" class="chat-list"></div>
+      </section>
+
+      <!-- 4. Şikayetler / Raporlar -->
+      <section class="admin-pane" id="pane-complaints" hidden>
+        <div class="pane-head">
+          <h2>Raporlanan İlan ve Satıcılar</h2>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Bildiren</th>
+                <th>Hedef Kullanıcı</th>
+                <th>Hedef İlan</th>
+                <th>Sebep</th>
+                <th>Durum</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="complaints-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Popüler / Favori Ürün Sıralaması -->
+      <section class="admin-pane" id="pane-popular" hidden>
+        <div class="pane-head">
+          <h2>Favori Ürün Sıralaması / Popüler Ürün Takibi</h2>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Sıra</th>
+                <th>Ürün</th>
+                <th>Kategori</th>
+                <th>Satıcı</th>
+                <th>Fiyat</th>
+                <th>Durum</th>
+                <th>Görüntülenme</th>
+                <th>Favori</th>
+              </tr>
+            </thead>
+            <tbody id="popular-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/catalog-shared.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
