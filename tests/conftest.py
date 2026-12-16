@@ -44,6 +44,17 @@ def auth_client(app):
 
 
 @pytest.fixture()
+def admin_client(app):
+    c = app.test_client()
+    res = c.post(
+        "/api/auth/login",
+        json={"email": "admin@ikinciel.test", "password": "Admin1234"},
+    )
+    assert res.status_code == 200
+    return c
+
+
+@pytest.fixture()
 def live_server_url(tmp_path: Path) -> Iterator[str]:
     """Playwright E2E testleri için izole veritabanlı gerçek Flask HTTP sunucusu başlatır."""
     db_file = tmp_path / "e2e_ikinciel.db"
