@@ -29,6 +29,14 @@ SEARCH_RULES = {
     "reorderMax": 200,
 }
 
+LISTING_RULES = {
+    "title": {"min": 5, "max": 100},
+    "description": {"min": 10, "max": 2000},
+    "price": {"min": 0.0, "max": 10_000_000.0},
+    "city": {"max": 60},
+    "imageUrl": {"max": 300},
+}
+
 ALLOWED_CONDITIONS = ("New", "LikeNew", "Good", "Fair")
 ALLOWED_SORTS = ("popular", "newest", "price_asc", "price_desc")
 ALLOWED_FAV_SORTS = ("custom", "popular", "newest", "price_asc", "price_desc")
@@ -356,3 +364,66 @@ def validate_report_status(body: dict[str, Any] | None) -> tuple[dict[str, str],
     if status not in ALLOWED_REPORT_STATUSES:
         return {"status": "Rapor durumu Open, Reviewed veya Dismissed olmalıdır."}, ""
     return {}, status
+
+
+def validate_listing_payload(body: dict[str, Any] | None) -> tuple[dict[str, str], dict[str, Any]]:
+    """İlan ekleme ve güncelleme doğrulama kuralları (schema.sql + BVA uyumlu)."""
+    data = body if isinstance(body, dict) else {}
+    errors: dict[str, str] = {}
+
+    title = clean_str(data.get("title"))
+    if len(title) < LISTING_RULES["title"]["min"] or len(title) > LISTING_RULES["title"]["max"]:
+        errors["title"] = (
+            f"İlan başlığı {LISTING_RULES['title']['min']}-{LISTING_RULES['title']['max']} karakter olmalıdır."
+        )
+
+    description = clean_str(data.get("description"))
+    if (
+        len(description) < LISTING_RULES["description"]["min"]
+        or len(description) > LISTING_RULES["description"]["max"]
+    ):
+        errors["description"] = (
+            f"İlan açıklaması {LISTING_RULES['description']['min']}-{LISTING_RULES['description']['max']} karakter olmalıdır."
+        )
+
+    category_id: int | None = None
+    try:
+        category_id = parse_positive_int(data.get("categoryId"))
+        if category_id is None:
+            raise ValueError()
+    except ValueError:
+        errors["categoryId"] = "Geçerli bir kategori seçiniz."
+
+    price: float | None = None
+    try:
+        price = parse_price(data.get("price"))
+        if price is None or price <= LISTING_RULES["price"]["min"] or price > LISTING_RULES["price"]["max"]:
+            raise ValueError()
+    except ValueError:
+        errors["price"] = "Fiyat 0'dan büyük ve en fazla 10.000.000 ₺ olmalıdır."
+
+    condition = clean_str(data.get("condition")) or "Good"
+    if condition not in ALLOWED_CONDITIONS:
+        errors["condition"] = "Geçersiz ürün durumu seçimi."
+
+    city = clean_str(data.get("city"))
+    if len(city) > LISTING_RULES["city"]["max"]:
+        errors["city"] = f"Şehir en fazla {LISTING_RULES['city']['max']} karakter olabilir."
+
+    image_url = clean_str(data.get("imageUrl"))
+    if image_url:
+        lowered = image_url.lower()
+        if len(image_url) > LISTING_RULES["imageUrl"]["max"]:
+            errors["imageUrl"] = f"Görsel adresi en fazla {LISTING_RULES['imageUrl']['max']} karakter olabilir."
+        elif not (lowered.startswith("https://") or lowered.startswith("http://") or lowered.startswith("img/")):
+            errors["imageUrl"] = "Görsel adresi http://, https:// veya img/ ile başlamalıdır."
+
+    return errors, {
+        "title": title,
+        "description": description,
+        "categoryId": category_id,
+        "price": price,
+        "condition": condition,
+        "city": city or None,
+        "imageUrl": image_url or None,
+    }
