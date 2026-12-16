@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İlanlarım - ikinciel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="fav-head">
+      <div class="fav-head-info">
+        <div class="fav-badge-icon" aria-hidden="true">📦</div>
+        <div>
+          <h1>İlanlarım <span class="fav-total-pill" id="my-listings-count">0</span></h1>
+          <p>Yeni ilan yayınla, mevcut ilanlarını güncelle veya yayından kaldır.</p>
+        </div>
+      </div>
+      <div class="fav-toolbar">
+        <button type="button" class="btn-red" id="new-listing-btn">+ Yeni İlan</button>
+      </div>
+    </section>
+
+    <div class="my-listings-layout">
+      <section class="card listing-form-card" id="listing-form-section">
+        <h2 id="listing-form-title">Yeni İlan Ver</h2>
+        <div id="listing-form-alert" class="alert" role="alert"></div>
+        <form id="listing-form" novalidate>
+          <div class="form-group">
+            <label for="listing-title">İlan Başlığı</label>
+            <input id="listing-title" name="title" type="text" maxlength="100" placeholder="Örn. iPhone 13 128GB temiz kutulu" required>
+            <div class="hint">5-100 karakter arasında olmalıdır.</div>
+            <small class="error" data-for="title"></small>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="listing-category">Kategori</label>
+              <select id="listing-category" name="categoryId" required>
+                <option value="">Kategori seçin</option>
+              </select>
+              <small class="error" data-for="categoryId"></small>
+            </div>
+            <div class="form-group">
+              <label for="listing-price">Fiyat (₺)</label>
+              <input id="listing-price" name="price" type="number" min="1" max="10000000" step="0.01" placeholder="Örn. 14500" required>
+              <small class="error" data-for="price"></small>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="listing-condition">Ürün Durumu</label>
+              <select id="listing-condition" name="condition">
+                <option value="New">Sıfır</option>
+                <option value="LikeNew">Sıfır Gibi</option>
+                <option value="Good" selected>İyi</option>
+                <option value="Fair">İdare Eder</option>
+              </select>
+              <small class="error" data-for="condition"></small>
+            </div>
+            <div class="form-group">
+              <label for="listing-city">Şehir</label>
+              <input id="listing-city" name="city" type="text" maxlength="60" placeholder="Örn. Ankara">
+              <small class="error" data-for="city"></small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="listing-image">Görsel Adresi (Opsiyonel)</label>
+            <input id="listing-image" name="imageUrl" type="url" maxlength="300" placeholder="https://... veya img/ornek.jpg">
+            <small class="error" data-for="imageUrl"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="listing-description">Açıklama</label>
+            <textarea id="listing-description" name="description" maxlength="2000" placeholder="Ürünün durumunu, kullanım süresini ve teslim detaylarını yazın..." required></textarea>
+            <div class="hint">10-2000 karakter arasında olmalıdır.</div>
+            <small class="error" data-for="description"></small>
+          </div>
+
+          <div class="listing-form-actions">
+            <button type="submit" class="btn" id="listing-submit-btn">İlanı Yayınla</button>
+            <button type="button" class="btn-soft" id="cancel-edit-btn" hidden>Düzenlemeyi İptal Et</button>
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <div id="my-listings-alert" class="alert" role="alert"></div>
+        <div id="my-listings-list" class="fav-list" aria-live="polite"></div>
+        <div id="my-listings-empty" class="empty-state" hidden>
+          <div class="empty-icon">📦</div>
+          <h3>Henüz yayınladığın bir ilan yok</h3>
+          <p>Sol taraftaki formu doldurarak ilk ikinci el ilanını birkaç saniyede yayınlayabilirsin.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/catalog-shared.js"></script>
+  <script src="js/my-listings.js"></script>
+</body>
+</html>
