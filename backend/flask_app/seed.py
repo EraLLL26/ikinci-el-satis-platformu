@@ -24,6 +24,16 @@ SAMPLE_USERS = [
     ("Mehmet Kaya", "satici2@ikinciel.test", "Satici1234", "0533 200 20 20", "İstanbul", "Hızlı kargo ve elden teslim.", "User"),
     ("Zeynep Demir", "satici3@ikinciel.test", "Satici1234", "0534 300 30 30", "İzmir", "Öğrenci eşyaları ve kitaplar.", "User"),
     ("Muhammed İkbal Acar", "demo@ikinciel.test", "Test1234", "0532 000 00 00", "Ankara", "Hafta 1-2 test kullanıcısı", "User"),
+    ("Platform Yöneticisi", "admin@ikinciel.test", "Admin1234", "0530 999 99 99", "İstanbul", "ikinciel sistem yöneticisi", "Admin"),
+]
+
+INITIAL_BANNED_WORDS = [
+    "dolandırıcı",
+    "iban",
+    "havale",
+    "sahte",
+    "kapora",
+    "küfür",
 ]
 
 # (seller_email, category_name, title, description, price, condition, city, view_count, created_at)
@@ -125,6 +135,144 @@ def seed_database(db_path: str | Path) -> None:
                 conn.execute(
                     "INSERT OR IGNORE INTO Favorites (UserId, ListingId, FavoriteOrder) VALUES (?, ?, ?)",
                     (uid, lid, order),
+                )
+
+            # Admin kategori satış raporu için geçmiş tamamlanmış örnek siparişler (Sold ilanlar)
+            sold_1 = int(
+                conn.execute(
+                    """
+                    INSERT INTO Listings (
+                        SellerId, CategoryId, Title, Description, Price, Condition, City, Status, ViewCount, CreatedAt
+                    )
+                    VALUES (?, ?, ?, ?, ?, 'LikeNew', 'Ankara', 'Sold', 95, '2026-12-05 10:00:00')
+                    """,
+                    (
+                        u1,
+                        cats_by_name["Elektronik"],
+                        "Bluetooth kulaklık, kutulu",
+                        "Az kullanılmış kablosuz kulaklık, orijinal şarj kutusu dahil.",
+                        1650.0,
+                    ),
+                ).lastrowid
+            )
+            sold_2 = int(
+                conn.execute(
+                    """
+                    INSERT INTO Listings (
+                        SellerId, CategoryId, Title, Description, Price, Condition, City, Status, ViewCount, CreatedAt
+                    )
+                    VALUES (?, ?, ?, ?, ?, 'Good', 'İstanbul', 'Sold', 64, '2026-12-06 15:30:00')
+                    """,
+                    (
+                        u2,
+                        cats_by_name["Ev & Yaşam"],
+                        "Çalışma masası 120cm meşe",
+                        "Sağlam metal ayaklı çalışma masası.",
+                        2400.0,
+                    ),
+                ).lastrowid
+            )
+            ord_id = int(
+                conn.execute(
+                    "INSERT INTO Orders (BuyerId, TotalAmount, PaymentStatus, CreatedAt) VALUES (?, ?, 'Paid', '2026-12-07 11:00:00')",
+                    (demo_u, 4050.0),
+                ).lastrowid
+            )
+            conn.execute(
+                "INSERT INTO OrderItems (OrderId, ListingId, SellerId, CategoryId, PriceAtSale) VALUES (?, ?, ?, ?, ?)",
+                (ord_id, sold_1, u1, cats_by_name["Elektronik"], 1650.0),
+            )
+            conn.execute(
+                "INSERT INTO OrderItems (OrderId, ListingId, SellerId, CategoryId, PriceAtSale) VALUES (?, ?, ?, ?, ?)",
+                (ord_id, sold_2, u2, cats_by_name["Ev & Yaşam"], 2400.0),
+            )
+
+        # Yasaklı kelimeler
+        for word in INITIAL_BANNED_WORDS:
+            conn.execute("INSERT OR IGNORE INTO BannedWords (Word) VALUES (?)", (word,))
+
+        # Admin sohbet & yasaklı kelime analizi için örnek sohbetler
+        conv_count = conn.execute("SELECT COUNT(*) FROM Conversations").fetchone()[0]
+        if conv_count == 0:
+            users_by_email = {
+                row["Email"]: row["UserId"]
+                for row in conn.execute("SELECT UserId, Email FROM Users").fetchall()
+            }
+            iphone_row = conn.execute(
+                "SELECT ListingId, SellerId FROM Listings WHERE Title LIKE 'iPhone%' LIMIT 1"
+            ).fetchone()
+            ps5_row = conn.execute(
+                "SELECT ListingId, SellerId FROM Listings WHERE Title LIKE 'PlayStation%' LIMIT 1"
+            ).fetchone()
+            if iphone_row and ps5_row:
+                u2 = users_by_email["satici2@ikinciel.test"]
+                u3 = users_by_email["satici3@ikinciel.test"]
+                demo_u = users_by_email["demo@ikinciel.test"]
+
+                c1 = int(
+                    conn.execute(
+                        "INSERT INTO Conversations (ListingId, BuyerId, SellerId) VALUES (?, ?, ?)",
+                        (iphone_row["ListingId"], demo_u, iphone_row["SellerId"]),
+                    ).lastrowid
+                )
+                conn.execute(
+                    "INSERT INTO Messages (ConversationId, SenderId, Body, IsFlagged) VALUES (?, ?, ?, 0)",
+                    (c1, demo_u, "Merhaba, telefonun pil sağlığı ve faturası duruyor mu?"),
+                )
+                conn.execute(
+                    "INSERT INTO Messages (ConversationId, SenderId, Body, IsFlagged) VALUES (?, ?, ?, 0)",
+                    (c1, iphone_row["SellerId"], "Evet, %88 pil sağlığı ve orijinal faturası mevcut."),
+                )
+
+                c2 = int(
+                    conn.execute(
+                        "INSERT INTO Conversations (ListingId, BuyerId, SellerId) VALUES (?, ?, ?)",
+                        (ps5_row["ListingId"], u3, ps5_row["SellerId"]),
+                    ).lastrowid
+                )
+                conn.execute(
+                    "INSERT INTO Messages (ConversationId, SenderId, Body, IsFlagged) VALUES (?, ?, ?, 0)",
+                    (c2, u3, "Merhaba, elden teslim mümkün mü?"),
+                )
+                conn.execute(
+                    "INSERT INTO Messages (ConversationId, SenderId, Body, IsFlagged) VALUES (?, ?, ?, 1)",
+                    (c2, u2, "Önce iban üzerinden kapora havale edersen ürünü ayırayım, yoksa satarım."),
+                )
+
+        # Admin şikayet/rapor ekranı için örnek raporlar
+        report_count = conn.execute("SELECT COUNT(*) FROM Reports").fetchone()[0]
+        if report_count == 0:
+            users_by_email = {
+                row["Email"]: row["UserId"]
+                for row in conn.execute("SELECT UserId, Email FROM Users").fetchall()
+            }
+            ps5_row = conn.execute(
+                "SELECT ListingId, SellerId FROM Listings WHERE Title LIKE 'PlayStation%' LIMIT 1"
+            ).fetchone()
+            if ps5_row:
+                conn.execute(
+                    """
+                    INSERT INTO Reports (ReporterId, ReportedUserId, ReportedListingId, Reason, Status)
+                    VALUES (?, ?, ?, ?, 'Open')
+                    """,
+                    (
+                        users_by_email["satici3@ikinciel.test"],
+                        ps5_row["SellerId"],
+                        ps5_row["ListingId"],
+                        "Satıcı platform dışı IBAN kapora talep etti.",
+                    ),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO Reports (ReporterId, ReportedUserId, ReportedListingId, Reason, Status)
+                    VALUES (?, ?, ?, ?, 'Open')
+                    """,
+                    (
+                        users_by_email["demo@ikinciel.test"],
+                        None,
+                        ps5_row["ListingId"],
+                        "İlan görseli ve garanti bilgisi yeterince net değil.",
+                    ),
                 )
 
         conn.commit()

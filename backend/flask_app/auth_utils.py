@@ -49,6 +49,9 @@ def clear_auth_cookie(resp: Response) -> Response:
     return resp
 
 
+from .db import get_db
+
+
 def require_auth(fn: Callable[..., Any]) -> Callable[..., Any]:
     @wraps(fn)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -60,7 +63,30 @@ def require_auth(fn: Callable[..., Any]) -> Callable[..., Any]:
             resp = jsonify({"message": "Oturum geçersiz veya süresi dolmuş."})
             clear_auth_cookie(resp)
             return resp, 401
-        g.user = payload
+        user_row = get_db().execute(
+            "SELECT UserId, Role, IsBanned FROM Users WHERE UserId = ?",
+            (payload["id"],),
+        ).fetchone()
+        if not user_row:
+            resp = jsonify({"message": "Oturum geçersiz."})
+            clear_auth_cookie(resp)
+            return resp, 401
+        if user_row["IsBanned"]:
+            resp = jsonify({"message": "Hesabınız engellenmiştir."})
+            clear_auth_cookie(resp)
+            return resp, 403
+        g.user = {"id": int(user_row["UserId"]), "role": str(user_row["Role"])}
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+def require_admin(fn: Callable[..., Any]) -> Callable[..., Any]:
+    @wraps(fn)
+    @require_auth
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        if not g.user or g.user.get("role") != "Admin":
+            return jsonify({"message": "Bu işlem için yönetici yetkisi gerekir."}), 403
         return fn(*args, **kwargs)
 
     return wrapper
