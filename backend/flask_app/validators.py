@@ -32,6 +32,12 @@ SEARCH_RULES = {
 ALLOWED_CONDITIONS = ("New", "LikeNew", "Good", "Fair")
 ALLOWED_SORTS = ("popular", "newest", "price_asc", "price_desc")
 ALLOWED_FAV_SORTS = ("custom", "popular", "newest", "price_asc", "price_desc")
+ALLOWED_ROLES = ("User", "Admin")
+ALLOWED_REPORT_STATUSES = ("Open", "Reviewed", "Dismissed")
+ALLOWED_SIMULATE_RESULTS = ("success", "fail")
+
+EXPIRY_RE = re.compile(r"^(0[1-9]|1[0-2])/\d{2}$")
+CVV_RE = re.compile(r"^\d{3,4}$")
 
 
 def clean_str(value: Any) -> str:
@@ -256,3 +262,97 @@ def validate_favorite_order(body: dict[str, Any] | None) -> tuple[dict[str, str]
         seen.add(lid)
         ids.append(lid)
     return {}, ids
+
+
+def validate_checkout(body: dict[str, Any] | None) -> tuple[dict[str, str], dict[str, str]]:
+    """Simüle ödeme formu doğrulama kuralları (BVA testleri için)."""
+    data = body if isinstance(body, dict) else {}
+    errors: dict[str, str] = {}
+
+    holder = clean_str(data.get("cardHolder"))
+    if len(holder) < 2 or len(holder) > 100:
+        errors["cardHolder"] = "Kart üzerindeki ad soyad 2-100 karakter olmalıdır."
+
+    raw_card = clean_str(data.get("cardNumber"))
+    digits = re.sub(r"[\s-]", "", raw_card)
+    if not digits.isdigit() or len(digits) != 16:
+        errors["cardNumber"] = "Kart numarası 16 haneli rakam olmalıdır."
+
+    expiry = clean_str(data.get("expiry"))
+    if not EXPIRY_RE.match(expiry):
+        errors["expiry"] = "Son kullanma tarihi AA/YY formatında olmalıdır (örn. 12/28)."
+
+    cvv = clean_str(data.get("cvv"))
+    if not CVV_RE.match(cvv):
+        errors["cvv"] = "CVV 3 veya 4 haneli rakam olmalıdır."
+
+    address = clean_str(data.get("shippingAddress"))
+    if len(address) < 10 or len(address) > 300:
+        errors["shippingAddress"] = "Teslimat adresi 10-300 karakter olmalıdır."
+
+    sim = clean_str(data.get("simulateResult")) or "success"
+    if sim not in ALLOWED_SIMULATE_RESULTS:
+        errors["simulateResult"] = "Geçersiz ödeme simülasyon seçeneği."
+
+    return errors, {
+        "cardHolder": holder,
+        "cardLast4": digits[-4:] if len(digits) >= 4 else "",
+        "shippingAddress": address,
+        "simulateResult": sim,
+    }
+
+
+def validate_banned_word(body: dict[str, Any] | None) -> tuple[dict[str, str], str]:
+    data = body if isinstance(body, dict) else {}
+    word = clean_str(data.get("word"))
+    if len(word) < 2 or len(word) > 50:
+        return {"word": "Yasaklı kelime 2-50 karakter olmalıdır."}, ""
+    return {}, word
+
+
+def validate_admin_user_update(body: dict[str, Any] | None) -> tuple[dict[str, str], dict[str, Any]]:
+    data = body if isinstance(body, dict) else {}
+    errors: dict[str, str] = {}
+    cleaned: dict[str, Any] = {}
+
+    if "fullName" in data:
+        _check_full_name(data.get("fullName"), errors)
+        cleaned["fullName"] = clean_str(data.get("fullName"))
+
+    if "city" in data:
+        city = clean_str(data.get("city"))
+        if len(city) > AUTH_RULES["city"]["max"]:
+            errors["city"] = f"Şehir en fazla {AUTH_RULES['city']['max']} karakter olabilir."
+        cleaned["city"] = city or None
+
+    if "role" in data:
+        role = clean_str(data.get("role"))
+        if role not in ALLOWED_ROLES:
+            errors["role"] = "Rol yalnızca 'User' veya 'Admin' olabilir."
+        cleaned["role"] = role
+
+    if "isBanned" in data:
+        raw_ban = data.get("isBanned")
+        if not isinstance(raw_ban, bool):
+            errors["isBanned"] = "Engel durumu boolean (true/false) olmalıdır."
+        else:
+            cleaned["isBanned"] = raw_ban
+
+    if "banReason" in data:
+        reason = clean_str(data.get("banReason"))
+        if len(reason) > 300:
+            errors["banReason"] = "Engel sebebi en fazla 300 karakter olabilir."
+        cleaned["banReason"] = reason or None
+
+    if not cleaned and not errors:
+        errors["body"] = "Güncellenecek en az bir alan gönderilmelidir."
+
+    return errors, cleaned
+
+
+def validate_report_status(body: dict[str, Any] | None) -> tuple[dict[str, str], str]:
+    data = body if isinstance(body, dict) else {}
+    status = clean_str(data.get("status"))
+    if status not in ALLOWED_REPORT_STATUSES:
+        return {"status": "Rapor durumu Open, Reviewed veya Dismissed olmalıdır."}, ""
+    return {}, status

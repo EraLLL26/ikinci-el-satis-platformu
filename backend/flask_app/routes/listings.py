@@ -40,6 +40,7 @@ def _map_listing(row: Any) -> dict[str, Any]:
         "imageUrl": row["ImageUrl"],
         "favoriteCount": row["FavoriteCount"] or 0,
         "isFavorited": bool(row["IsFavorited"]),
+        "inCart": bool(row["InCart"]) if "InCart" in row.keys() else False,
     }
 
 
@@ -124,17 +125,20 @@ def search_listings():
                 FROM Favorites f
                 WHERE f.ListingId = l.ListingId
             ) AS FavoriteCount,
-            CASE WHEN uf.UserId IS NOT NULL THEN 1 ELSE 0 END AS IsFavorited
+            CASE WHEN uf.UserId IS NOT NULL THEN 1 ELSE 0 END AS IsFavorited,
+            CASE WHEN uc.UserId IS NOT NULL THEN 1 ELSE 0 END AS InCart
         FROM Listings l
         INNER JOIN Categories c ON c.CategoryId = l.CategoryId
         INNER JOIN Users u ON u.UserId = l.SellerId
         LEFT JOIN Favorites uf
             ON uf.ListingId = l.ListingId AND uf.UserId = ?
+        LEFT JOIN CartItems uc
+            ON uc.ListingId = l.ListingId AND uc.UserId = ?
         WHERE {where_sql}
         ORDER BY {order_by_sql}
         LIMIT ? OFFSET ?
         """,
-        [viewer_id, *params, filters["limit"], offset],
+        [viewer_id, viewer_id, *params, filters["limit"], offset],
     ).fetchall()
 
     return jsonify(
@@ -190,15 +194,18 @@ def listing_detail(raw_id: str):
                 FROM Favorites f
                 WHERE f.ListingId = l.ListingId
             ) AS FavoriteCount,
-            CASE WHEN uf.UserId IS NOT NULL THEN 1 ELSE 0 END AS IsFavorited
+            CASE WHEN uf.UserId IS NOT NULL THEN 1 ELSE 0 END AS IsFavorited,
+            CASE WHEN uc.UserId IS NOT NULL THEN 1 ELSE 0 END AS InCart
         FROM Listings l
         INNER JOIN Categories c ON c.CategoryId = l.CategoryId
         INNER JOIN Users u ON u.UserId = l.SellerId
         LEFT JOIN Favorites uf
             ON uf.ListingId = l.ListingId AND uf.UserId = ?
+        LEFT JOIN CartItems uc
+            ON uc.ListingId = l.ListingId AND uc.UserId = ?
         WHERE l.ListingId = ? AND l.Status = 'Active' AND u.IsBanned = 0
         """,
-        (viewer_id, listing_id),
+        (viewer_id, viewer_id, listing_id),
     ).fetchone()
 
     if not row:

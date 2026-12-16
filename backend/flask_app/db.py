@@ -66,6 +66,68 @@ CREATE TABLE IF NOT EXISTS Favorites (
     CreatedAt     TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (UserId, ListingId)
 );
+
+CREATE TABLE IF NOT EXISTS CartItems (
+    CartItemId    INTEGER PRIMARY KEY AUTOINCREMENT,
+    UserId        INTEGER NOT NULL REFERENCES Users(UserId),
+    ListingId     INTEGER NOT NULL REFERENCES Listings(ListingId) ON DELETE CASCADE,
+    AddedAt       TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (UserId, ListingId)
+);
+
+CREATE TABLE IF NOT EXISTS Orders (
+    OrderId       INTEGER PRIMARY KEY AUTOINCREMENT,
+    BuyerId       INTEGER NOT NULL REFERENCES Users(UserId),
+    TotalAmount   REAL NOT NULL CHECK (TotalAmount >= 0),
+    PaymentStatus TEXT NOT NULL DEFAULT 'Paid' CHECK (PaymentStatus IN ('Paid', 'Failed', 'Refunded')),
+    CreatedAt     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS OrderItems (
+    OrderItemId   INTEGER PRIMARY KEY AUTOINCREMENT,
+    OrderId       INTEGER NOT NULL REFERENCES Orders(OrderId) ON DELETE CASCADE,
+    ListingId     INTEGER NOT NULL REFERENCES Listings(ListingId),
+    SellerId      INTEGER NOT NULL REFERENCES Users(UserId),
+    CategoryId    INTEGER NOT NULL REFERENCES Categories(CategoryId),
+    PriceAtSale   REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS Conversations (
+    ConversationId INTEGER PRIMARY KEY AUTOINCREMENT,
+    ListingId      INTEGER NOT NULL REFERENCES Listings(ListingId),
+    BuyerId        INTEGER NOT NULL REFERENCES Users(UserId),
+    SellerId       INTEGER NOT NULL REFERENCES Users(UserId),
+    CreatedAt      TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (ListingId, BuyerId),
+    CHECK (BuyerId <> SellerId)
+);
+
+CREATE TABLE IF NOT EXISTS Messages (
+    MessageId      INTEGER PRIMARY KEY AUTOINCREMENT,
+    ConversationId INTEGER NOT NULL REFERENCES Conversations(ConversationId) ON DELETE CASCADE,
+    SenderId       INTEGER NOT NULL REFERENCES Users(UserId),
+    Body           TEXT NOT NULL,
+    IsFlagged      INTEGER NOT NULL DEFAULT 0,
+    SentAt         TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS IX_Messages_Conv ON Messages(ConversationId, SentAt);
+
+CREATE TABLE IF NOT EXISTS Reports (
+    ReportId          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ReporterId        INTEGER NOT NULL REFERENCES Users(UserId),
+    ReportedUserId    INTEGER NULL REFERENCES Users(UserId),
+    ReportedListingId INTEGER NULL REFERENCES Listings(ListingId),
+    Reason            TEXT NOT NULL,
+    Status            TEXT NOT NULL DEFAULT 'Open' CHECK (Status IN ('Open', 'Reviewed', 'Dismissed')),
+    CreatedAt         TEXT NOT NULL DEFAULT (datetime('now')),
+    CHECK (ReportedUserId IS NOT NULL OR ReportedListingId IS NOT NULL)
+);
+
+CREATE TABLE IF NOT EXISTS BannedWords (
+    WordId INTEGER PRIMARY KEY AUTOINCREMENT,
+    Word   TEXT NOT NULL UNIQUE
+);
 """
 
 
