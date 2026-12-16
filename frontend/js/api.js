@@ -204,6 +204,7 @@ async function renderNav() {
     const out = document.createElement('button');
     out.className = 'link-btn'; out.textContent = 'Çıkış';
     out.addEventListener('click', async () => { await api('/auth/logout', { method: 'POST' }); location.href = 'index.html'; });
+    box.insertBefore(mk('🛒 Sepet', 'cart.html', 'btn-fav-nav'), sell);
     box.insertBefore(mk('♥ Favorilerim', 'favorites.html', 'btn-fav-nav'), sell);
     box.insertBefore(mk('👤 ' + (me.fullName || 'Profilim').split(' ')[0], 'profile.html', 'btn-soft'), sell);
     box.insertBefore(out, sell);

@@ -53,6 +53,7 @@ const modalCity = document.getElementById('modal-city');
 const modalDate = document.getElementById('modal-date');
 const modalFavText = document.getElementById('modal-fav-text');
 const modalFavBtn = document.getElementById('modal-fav-btn');
+const modalCartBtn = document.getElementById('modal-cart-btn');
 
 function readUrlIntoState() {
   const params = new URLSearchParams(location.search);
@@ -281,6 +282,21 @@ function renderProducts(items, total, page, totalPages) {
     meta.appendChild(document.createTextNode(' · ' + (p.city || 'Türkiye') + ' · ' + formatRelativeDate(p)));
     body.appendChild(meta);
 
+    const isOwn = state.me && p.sellerId === state.me.id;
+    const cartBtn = createEl('button', 'item-cart-btn' + (p.inCart ? ' active' : ''));
+    cartBtn.type = 'button';
+    if (isOwn) {
+      cartBtn.textContent = 'Kendi İlanınız';
+      cartBtn.disabled = true;
+    } else {
+      cartBtn.textContent = p.inCart ? '✓ Sepette' : '🛒 Sepete Ekle';
+    }
+    cartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleCartAction(p);
+    });
+    body.appendChild(cartBtn);
+
     card.append(imgWrap, body);
     card.addEventListener('click', () => openDetailModal(p));
     card.addEventListener('keydown', (e) => {
@@ -367,6 +383,25 @@ async function toggleFavorite(item) {
 function updateModalFavUi(item) {
   modalFavText.textContent = item.favoriteCount + ' kişi favoriledi';
   const modalFavLink = document.querySelector('.modal-fav-link');
+  const isOwn = state.me && item.sellerId === state.me.id;
+
+  if (modalCartBtn) {
+    modalCartBtn.disabled = Boolean(isOwn);
+    if (!state.me) {
+      modalCartBtn.textContent = '🛒 Giriş Yap ve Sepete Ekle';
+      modalCartBtn.classList.remove('btn-secondary');
+    } else if (isOwn) {
+      modalCartBtn.textContent = 'Kendi İlanınız';
+      modalCartBtn.classList.add('btn-secondary');
+    } else if (item.inCart) {
+      modalCartBtn.textContent = '✓ Sepette — Sepete Git';
+      modalCartBtn.classList.add('btn-secondary');
+    } else {
+      modalCartBtn.textContent = '🛒 Sepete Ekle';
+      modalCartBtn.classList.remove('btn-secondary');
+    }
+  }
+
   if (!state.me) {
     modalFavBtn.textContent = 'Giriş Yap ve Favorile';
     modalFavBtn.classList.remove('btn-secondary');
@@ -374,8 +409,35 @@ function updateModalFavUi(item) {
     return;
   }
   if (modalFavLink) modalFavLink.hidden = false;
-  modalFavBtn.textContent = item.isFavorited ? '♥ Favorilerden Çıkar' : '♡ Favorilere Ekle';
+  modalFavBtn.textContent = item.isFavorited ? '♥ Favoriden Çıkar' : '♡ Favorile';
   modalFavBtn.classList.toggle('btn-secondary', Boolean(item.isFavorited));
+}
+
+async function handleCartAction(item) {
+  if (!state.me) {
+    showToast('Sepete eklemek için giriş yapmalısınız. Giriş sayfasına yönlendiriliyorsunuz...', 'error');
+    setTimeout(() => { location.href = 'login.html'; }, 1000);
+    return;
+  }
+  if (item.inCart) {
+    location.href = 'cart.html';
+    return;
+  }
+  try {
+    const res = await api('/cart/' + item.id, { method: 'POST' });
+    item.inCart = true;
+    showToast(res.message || 'İlan sepete eklendi.', 'success');
+    if (state.activeModalItem && state.activeModalItem.id === item.id) {
+      updateModalFavUi(item);
+    }
+    loadListings();
+  } catch (err) {
+    if (err.status === 401) {
+      location.href = 'login.html';
+      return;
+    }
+    showToast(err.message || 'Sepete eklenemedi.', 'error');
+  }
 }
 
 async function openDetailModal(summaryItem) {
@@ -534,6 +596,11 @@ document.addEventListener('keydown', (e) => {
 modalFavBtn.addEventListener('click', () => {
   if (state.activeModalItem) toggleFavorite(state.activeModalItem);
 });
+if (modalCartBtn) {
+  modalCartBtn.addEventListener('click', () => {
+    if (state.activeModalItem) handleCartAction(state.activeModalItem);
+  });
+}
 
 (async function init() {
   state.me = await renderNav();

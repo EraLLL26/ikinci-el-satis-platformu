@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sepetim ve Ödeme - ikinciel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="fav-head">
+      <div class="fav-head-info">
+        <div class="fav-badge-icon" aria-hidden="true">🛒</div>
+        <div>
+          <h1>Sepetim <span class="fav-total-pill" id="cart-count-pill">0</span></h1>
+          <p>İkinci el ürünlerde her ilandan 1 adet eklenir. Ödeme tamamen simüle edilir.</p>
+        </div>
+      </div>
+      <div class="fav-toolbar">
+        <button type="button" class="btn-clear" id="clear-cart-btn" disabled>Sepeti Temizle</button>
+        <a class="btn-soft" href="index.html">Alışverişe Devam Et</a>
+      </div>
+    </section>
+
+    <div id="cart-alert" class="alert" role="alert"></div>
+
+    <div class="cart-layout">
+      <!-- Sol: Sepetteki Ürünler -->
+      <section aria-label="Sepet ürünleri">
+        <div id="cart-list" class="fav-list" aria-live="polite"></div>
+
+        <div id="cart-empty" class="empty-state" hidden>
+          <div class="empty-icon">🛒</div>
+          <h3>Sepetiniz şu an boş</h3>
+          <p>Beğendiğiniz ikinci el ürünleri sepete ekleyip güvenle simüle ödeme yapabilirsiniz.</p>
+          <a class="btn-red" href="index.html">İlanları Keşfet</a>
+        </div>
+      </section>
+
+      <!-- Sağ: Simüle Ödeme Formu -->
+      <aside class="card checkout-card" aria-label="Simüle ödeme">
+        <h2>Sipariş Özeti ve Simüle Ödeme</h2>
+        <div class="checkout-summary">
+          <div><span>Ürün Adedi</span><strong id="summary-count">0</strong></div>
+          <div><span>Kargo</span><strong>Ücretsiz</strong></div>
+          <div class="summary-total"><span>Toplam Tutar</span><strong id="summary-total">0 ₺</strong></div>
+        </div>
+
+        <div id="checkout-alert" class="alert" role="alert"></div>
+
+        <form id="checkout-form" novalidate>
+          <div class="form-group">
+            <label for="cardHolder">Kart Üzerindeki Ad Soyad</label>
+            <input id="cardHolder" name="cardHolder" type="text" maxlength="100" placeholder="Örn. Muhammed İkbal Acar" required>
+            <small class="error" data-for="cardHolder"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="cardNumber">Kart Numarası (Simüle — 16 Hane)</label>
+            <input id="cardNumber" name="cardNumber" type="text" maxlength="19" placeholder="4543 6000 1234 5678" required>
+            <small class="error" data-for="cardNumber"></small>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="expiry">Son Kullanma (AA/YY)</label>
+              <input id="expiry" name="expiry" type="text" maxlength="5" placeholder="12/28" required>
+              <small class="error" data-for="expiry"></small>
+            </div>
+            <div class="form-group">
+              <label for="cvv">CVV</label>
+              <input id="cvv" name="cvv" type="text" maxlength="4" placeholder="123" required>
+              <small class="error" data-for="cvv"></small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="shippingAddress">Teslimat Adresi</label>
+            <textarea id="shippingAddress" name="shippingAddress" maxlength="300" placeholder="Mahalle, cadde, bina no, ilçe / il"></textarea>
+            <small class="error" data-for="shippingAddress"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="simulateResult">Ödeme Simülasyon Senaryosu (QA Test)</label>
+            <select id="simulateResult" name="simulateResult">
+              <option value="success">Başarılı Ödeme (Paid)</option>
+              <option value="fail">Başarısız / Reddedilen Ödeme (Failed)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn" id="checkout-btn" disabled>Simüle Ödemeyi Tamamla</button>
+        </form>
+      </aside>
+    </div>
+
+    <!-- Geçmiş Siparişler -->
+    <section class="orders-section" aria-label="Sipariş geçmişim">
+      <div class="section-head">
+        <div class="section-head-left">
+          <h2>Sipariş Geçmişim</h2>
+          <span>Tamamlanan ve reddedilen simüle ödemeleriniz</span>
+        </div>
+        <span class="result-count" id="orders-count">0 sipariş</span>
+      </div>
+      <div id="orders-list" class="orders-grid"></div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/catalog-shared.js"></script>
+  <script src="js/cart.js"></script>
+</body>
+</html>
