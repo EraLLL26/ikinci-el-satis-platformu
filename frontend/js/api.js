@@ -139,7 +139,7 @@ function buildHeader() {
         <button type="submit" class="search-go" aria-label="Ara">Ara</button>
       </form>
       <div class="header-actions" id="nav-links">
-        <a class="btn-red" id="sell-btn" href="#">+ İlan Ver</a>
+        <a class="btn-red" id="sell-btn" href="my-listings.html#new">+ İlan Ver</a>
       </div>
     </div>
     <div class="header-cats">
@@ -207,6 +207,7 @@ async function renderNav() {
     if (me.role === 'Admin') {
       box.insertBefore(mk('🛡 Admin', 'admin.html', 'btn-admin-nav'), sell);
     }
+    box.insertBefore(mk('📦 İlanlarım', 'my-listings.html', 'btn-fav-nav'), sell);
     box.insertBefore(mk('🛒 Sepet', 'cart.html', 'btn-fav-nav'), sell);
     box.insertBefore(mk('♥ Favorilerim', 'favorites.html', 'btn-fav-nav'), sell);
     box.insertBefore(mk('👤 ' + (me.fullName || 'Profilim').split(' ')[0], 'profile.html', 'btn-soft'), sell);
