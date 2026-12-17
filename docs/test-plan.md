@@ -33,9 +33,9 @@ Bu test planı, `ikinciel` platformunun tüm geliştirme aşamalarında yazılı
 | Test Türü | Amaç | Uygulama Yöntemi | Sorumlu |
 | :--- | :--- | :--- | :--- |
 | **Fonksiyonel Test** | Gereksinimlerin doğru çalıştığını doğrulama | Manuel test senaryoları (`tests/functional/`) + Flask `test_client` API testleri (`pytest`) | Ortak |
-| **Sınır Değer Analizi (BVA) & Eşdeğerlik Sınıfları (EP)** | Girdi uç noktalarındaki hataları yakalama | Kayıt/giriş ve filtreleme doğrulama kuralları (`backend/flask_app/validators.py`) + otomatik `pytest` paketi (`test_bva_validators.py`) | Muhammed İkbal Acar |
-| **Arayüz (UI) ve Çapraz Tarayıcı Testi** | Görsel tutarlılık, erişilebilirlik ve mobil uyum | **Playwright (Chromium)** responsive/UI testleri (`test_playwright_ui.py`) + 3 ekran boyutu kontrolü | Muhammed İkbal Acar |
-| **Güvenlik Testi** | SQLi, XSS, yetkisiz erişim (`401`), IDOR önlemleri | `tests/security/test_security_api.py` + Playwright XSS doğrulaması | Ortak |
+| **Sınır Değer Analizi (BVA) & Eşdeğerlik Sınıfları (EP)** | Girdi uç noktalarındaki hataları yakalama | Kayıt/giriş ve filtreleme doğrulama kuralları (`backend/flask_app/validators.py`) + otomatik `pytest` paketi (`test_sinir_degerleri.py`) | Muhammed İkbal Acar |
+| **Arayüz (UI) ve Çapraz Tarayıcı Testi** | Görsel tutarlılık, erişilebilirlik ve mobil uyum | **Playwright (Chromium)** responsive/UI testleri (`test_arayuz_playwright.py`) + 3 ekran boyutu kontrolü | Muhammed İkbal Acar |
+| **Güvenlik Testi** | SQLi, XSS, yetkisiz erişim (`401`), IDOR önlemleri | `tests/security/test_arama_favori_guvenlik.py` + Playwright XSS doğrulaması | Ortak |
 | **Test Otomasyonu** | Kritik akışların tekrarlanabilir doğrulanması | **Pytest** + **Playwright** (`pytest -v`) | Ortak |
 | **Regresyon Testi** | Hata düzeltmesi sonrası mevcut özelliklerin bozulmadığını doğrulama | Her PR/merge öncesinde kritik senaryo ve otomatik testlerin yeniden koşulması | Ortak |
 
