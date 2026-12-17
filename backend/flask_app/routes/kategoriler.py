@@ -1,9 +1,5 @@
-"""Kategori listeleme API'si (/api/categories)."""
-
-from __future__ import annotations
-
+# Kategori listeleme API'si
 from flask import Blueprint, jsonify
-
 from ..db import get_db
 
 categories_bp = Blueprint("categories", __name__, url_prefix="/api/categories")
@@ -28,16 +24,13 @@ def list_categories():
         """
     ).fetchall()
 
-    return jsonify(
-        {
-            "categories": [
-                {
-                    "id": row["CategoryId"],
-                    "name": row["Name"],
-                    "parentCategoryId": row["ParentCategoryId"],
-                    "listingCount": row["ListingCount"],
-                }
-                for row in rows
-            ]
-        }
-    )
+    sonuc = []
+    for row in rows:
+        sonuc.append({
+            "id": row["CategoryId"],
+            "name": row["Name"],
+            "parentCategoryId": row["ParentCategoryId"],
+            "listingCount": row["ListingCount"],
+        })
+
+    return jsonify({"categories": sonuc})
