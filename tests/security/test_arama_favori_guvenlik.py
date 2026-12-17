@@ -1,9 +1,5 @@
-"""Güvenlik Testleri — SQL Injection, Yetkisiz Erişim (401), IDOR, Cookie & Başlık Kontrolleri."""
-
-from __future__ import annotations
-
+# Arama ve favoriler guvenlik testleri (SQLi, 401, IDOR, cookie)
 import pytest
-
 from backend.flask_app.db import _connect
 
 pytestmark = pytest.mark.security

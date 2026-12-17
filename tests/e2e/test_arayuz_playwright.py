@@ -1,7 +1,4 @@
-"""Playwright (Chromium) Uçtan Uca (E2E), Arayüz (UI), Güvenlik (XSS) ve Responsive Testleri."""
-
-from __future__ import annotations
-
+# Playwright tarayici testleri - ana sayfa, filtre, favoriler, XSS ve mobil uyum
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
@@ -115,7 +112,7 @@ def test_full_auth_favorite_reorder_and_logout_flow(page, live_server_url: str):
     page.wait_for_function("document.querySelectorAll('#product-grid .item-fav-btn.active').length === 2")
 
     # 4. Favorilerim sayfasına git ve 2. sıradakini 1. sıraya taşı + kaydet
-    page.click("a.btn-fav-nav")
+    page.click("a[href='favorites.html']")
     page.wait_for_url("**/favorites.html")
     page.wait_for_selector(".fav-row")
     assert page.locator(".fav-row").count() == 2
@@ -151,21 +148,14 @@ def test_xss_payload_in_search_does_not_execute(page, live_server_url: str):
     assert payload in page.locator("#results-heading").inner_text()
 
 
-@pytest.mark.parametrize(
-    ("width", "height"),
-    [
-        (1280, 800),  # Masaüstü
-        (768, 1024),  # Tablet
-        (390, 844),   # Mobil
-    ],
-)
-def test_responsive_layout_no_horizontal_overflow(browser, live_server_url: str, width: int, height: int):
-    ctx = browser.new_context(viewport={"width": width, "height": height})
-    pg = ctx.new_page()
-    try:
+def test_responsive_ekran_boyutlarinda_tasma_yok(browser, live_server_url):
+    # Masaustu (1280x800), Tablet (768x1024) ve Mobil (390x844) kontrolu
+    boyutlar = [(1280, 800), (768, 1024), (390, 844)]
+    for genislik, yukseklik in boyutlar:
+        ctx = browser.new_context(viewport={"width": genislik, "height": yukseklik})
+        pg = ctx.new_page()
         pg.goto(f"{live_server_url}/index.html")
         pg.wait_for_selector("#product-grid .item")
-        has_overflow = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
-        assert has_overflow is False, f"{width}x{height} boyutunda yatay taşma oluştu"
-    finally:
+        tasma_var = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
         ctx.close()
+        assert tasma_var is False, f"{genislik}x{yukseklik} boyutunda yatay taşma var"

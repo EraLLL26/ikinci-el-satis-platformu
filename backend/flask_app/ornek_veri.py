@@ -1,12 +1,5 @@
-"""Başlangıç kategorileri, örnek satıcılar, 12 örnek ilan ve favori verisi."""
-
-from __future__ import annotations
-
-import sqlite3
-from pathlib import Path
-
+# Ornek baslangic verileri (kategoriler, kullanicilar, 12 ilan, favoriler ve admin test verileri)
 from werkzeug.security import generate_password_hash
-
 from .db import _connect, init_db
 
 CATEGORIES = [
@@ -53,10 +46,10 @@ SAMPLE_LISTINGS = [
 ]
 
 
-def seed_database(db_path: str | Path) -> None:
-    """Veritabanı boşsa kategorileri, örnek kullanıcıları, ilanları ve favorileri ekler."""
+def seed_database(db_path):
+    # Veritabani bossa ornek verileri ekler
     init_db(db_path)
-    conn: sqlite3.Connection = _connect(db_path)
+    conn = _connect(db_path)
     try:
         for cat in CATEGORIES:
             conn.execute("INSERT OR IGNORE INTO Categories (Name) VALUES (?)", (cat,))
@@ -83,7 +76,7 @@ def seed_database(db_path: str | Path) -> None:
                 for row in conn.execute("SELECT CategoryId, Name FROM Categories").fetchall()
             }
 
-            inserted_ids: dict[str, int] = {}
+            inserted_ids = {}
             for seller_email, cat_name, title, desc, price, cond, city, views, created in SAMPLE_LISTINGS:
                 cur = conn.execute(
                     """
