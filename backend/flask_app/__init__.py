@@ -5,6 +5,7 @@ from flask import Flask, jsonify, send_from_directory
 from .db import DEFAULT_DB_PATH, close_db, init_db
 from .ornek_veri import seed_database
 from .routes.auth import auth_bp, users_bp
+from .routes.favoriler import favorites_bp
 from .routes.kategoriler import categories_bp
 from .routes.listings import listings_bp
 
