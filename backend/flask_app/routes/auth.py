@@ -1,9 +1,5 @@
-"""Kimlik doğrulama ve profil uç noktaları (/api/auth/*, /api/users/*)."""
-
-from __future__ import annotations
-
+# Kayit, giris, cikis ve profil uclari
 import sqlite3
-
 from flask import Blueprint, g, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
