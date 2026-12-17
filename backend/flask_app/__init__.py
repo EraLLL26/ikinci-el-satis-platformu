@@ -8,6 +8,7 @@ from .routes.auth import auth_bp, users_bp
 from .routes.favoriler import favorites_bp
 from .routes.kategoriler import categories_bp
 from .routes.listings import listings_bp
+from .routes.sepet import cart_bp, orders_bp
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
