@@ -1,6 +1,6 @@
 # Playwright Uçtan Uca (E2E) ve Arayüz (UI) Test Otomasyonu
 
-`tests/e2e/test_playwright_ui.py` dosyası **Python + Pytest + Playwright (Chromium)** kullanarak canlı Flask sunucusu üzerinde aşağıdaki kritik akışları otomatik doğrular:
+`tests/e2e/test_arayuz_playwright.py` ve `tests/e2e/test_sepet_admin_playwright.py` dosyaları **Python + Pytest + Playwright (Chromium)** kullanarak canlı Flask sunucusu üzerinde aşağıdaki kritik akışları otomatik doğrular:
 
 1. Ana sayfa yükleme, popülerlik sıralaması ve girişsiz üst menü görünümü
 2. Anahtar kelime arama, kategori filtresi, aktif filtre çipleri ve `Min > Max` fiyat sınır hatası
