@@ -1,14 +1,11 @@
-"""SQLite veritabanı bağlantısı ve şema yönetimi (schema.sql ile birebir uyumlu)."""
-
-from __future__ import annotations
-
+# SQLite veritabani baglantisi ve tablo kurulumu
 import os
 import sqlite3
-from pathlib import Path
-
 from flask import current_app, g
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent / "ikinciel.db"
+# Veritabani dosyasi bu klasorun icinde olusur
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_DB_PATH = os.path.join(BASE_DIR, "ikinciel.db")
 
 SCHEMA_SQL = """
 PRAGMA foreign_keys = ON;
@@ -48,9 +45,6 @@ CREATE TABLE IF NOT EXISTS Listings (
     CreatedAt    TEXT NOT NULL DEFAULT (datetime('now')),
     UpdatedAt    TEXT NULL
 );
-
-CREATE INDEX IF NOT EXISTS IX_Listings_Category_Price ON Listings(CategoryId, Price);
-CREATE INDEX IF NOT EXISTS IX_Listings_CreatedAt      ON Listings(CreatedAt DESC);
 
 CREATE TABLE IF NOT EXISTS ListingImages (
     ImageId    INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -111,8 +105,6 @@ CREATE TABLE IF NOT EXISTS Messages (
     SentAt         TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE INDEX IF NOT EXISTS IX_Messages_Conv ON Messages(ConversationId, SentAt);
-
 CREATE TABLE IF NOT EXISTS Reports (
     ReportId          INTEGER PRIMARY KEY AUTOINCREMENT,
     ReporterId        INTEGER NOT NULL REFERENCES Users(UserId),
@@ -131,14 +123,14 @@ CREATE TABLE IF NOT EXISTS BannedWords (
 """
 
 
-def tr_lower(value: str | None) -> str:
-    """Türkçe karakter duyarlı küçük harf dönüşümü (İ->i, I->ı)."""
-    if value is None:
+def tr_lower(text):
+    # Turkce harfleri (I, İ) kucuk harfe cevirir
+    if text is None:
         return ""
-    return value.replace("İ", "i").replace("I", "ı").lower()
+    return text.replace("İ", "i").replace("I", "ı").lower()
 
 
-def _connect(db_path: str | Path) -> sqlite3.Connection:
+def _connect(db_path):
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
@@ -146,26 +138,25 @@ def _connect(db_path: str | Path) -> sqlite3.Connection:
     return conn
 
 
-def get_db() -> sqlite3.Connection:
+def get_db():
+    # Her istek icin tek bir veritabani baglantisi acar
     if "db" not in g:
-        db_path = current_app.config.get("DATABASE", str(DEFAULT_DB_PATH))
-        os.makedirs(Path(db_path).parent, exist_ok=True)
+        db_path = current_app.config.get("DATABASE", DEFAULT_DB_PATH)
+        os.makedirs(os.path.dirname(str(db_path)), exist_ok=True)
         g.db = _connect(db_path)
     return g.db
 
 
-def close_db(_exc: BaseException | None = None) -> None:
+def close_db(error=None):
     conn = g.pop("db", None)
     if conn is not None:
         conn.close()
 
 
-def init_db(db_path: str | Path | None = None) -> None:
-    target = db_path or current_app.config.get("DATABASE", str(DEFAULT_DB_PATH))
-    os.makedirs(Path(target).parent, exist_ok=True)
+def init_db(db_path=None):
+    target = db_path or current_app.config.get("DATABASE", DEFAULT_DB_PATH)
+    os.makedirs(os.path.dirname(str(target)), exist_ok=True)
     conn = _connect(target)
-    try:
-        conn.executescript(SCHEMA_SQL)
-        conn.commit()
-    finally:
-        conn.close()
+    conn.executescript(SCHEMA_SQL)
+    conn.commit()
+    conn.close()

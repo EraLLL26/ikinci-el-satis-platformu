@@ -1,9 +1,5 @@
-"""Flask API Fonksiyonel Testleri — Kategoriler, Arama/Filtreleme/Sıralama ve Favoriler."""
-
-from __future__ import annotations
-
+# Arama, filtreleme, siralama ve favoriler API testleri
 import pytest
-
 from backend.flask_app.db import _connect
 
 pytestmark = pytest.mark.functional
