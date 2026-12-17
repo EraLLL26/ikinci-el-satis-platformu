@@ -1,7 +1,4 @@
-"""Hafta 3 Playwright (Chromium) E2E Testleri — Sepet/Ödeme, Admin Paneli, 403 Yetki ve Mobil Uyum."""
-
-from __future__ import annotations
-
+# Playwright tarayici testleri - sepet, simule odeme, admin paneli ve 403 yetki
 import pytest
 from playwright.sync_api import expect, sync_playwright
 

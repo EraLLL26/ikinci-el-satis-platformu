@@ -1,7 +1,4 @@
-"""Admin Paneli Fonksiyonel Testleri — Kullanıcılar, Kategori Satış, Sohbet/Yasaklı Kelime, Şikayetler, Popüler Ürünler."""
-
-from __future__ import annotations
-
+# Admin paneli fonksiyonel testleri
 import pytest
 
 pytestmark = pytest.mark.functional

@@ -1,9 +1,5 @@
-"""Hafta 3 Güvenlik & Yetkilendirme Testleri — RBAC (401/403), Engelli Kullanıcı, Sepet Çakışma Kontrolü."""
-
-from __future__ import annotations
-
+# Sepet ve Admin paneli guvenlik testleri (401, 403, engelli hesap, 409 cakisma)
 import pytest
-
 from backend.flask_app.db import _connect
 
 pytestmark = pytest.mark.security
