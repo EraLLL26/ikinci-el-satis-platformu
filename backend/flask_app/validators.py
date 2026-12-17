@@ -1,33 +1,13 @@
-"""Doğrulama kuralları — Kayıt/Giriş/Profil ve Arama/Filtreleme/Favoriler sınır değer kuralları."""
-
-from __future__ import annotations
-
+# Form ve arama girdileri icin dogrulama kurallari
 import math
 import re
-from typing import Any
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 PHONE_RE = re.compile(r"^[0-9+\s()-]{10,20}$")
 INT_RE = re.compile(r"^\d+$")
 PRICE_RE = re.compile(r"^-?\d+(\.\d{1,2})?$")
-
-AUTH_RULES = {
-    "fullName": {"min": 2, "max": 100},
-    "email": {"max": 150},
-    "password": {"min": 8, "max": 64, "max_bytes": 72},
-    "phone": {"min": 10, "max": 20},
-    "city": {"max": 60},
-    "bio": {"max": 500},
-}
-
-SEARCH_RULES = {
-    "q": {"max": 100},
-    "city": {"max": 60},
-    "price": {"min": 0.0, "max": 10_000_000.0},
-    "page": {"min": 1, "max": 1000, "default": 1},
-    "limit": {"min": 1, "max": 48, "default": 24},
-    "reorderMax": 200,
-}
+EXPIRY_RE = re.compile(r"^(0[1-9]|1[0-2])/\d{2}$")
+CVV_RE = re.compile(r"^\d{3,4}$")
 
 ALLOWED_CONDITIONS = ("New", "LikeNew", "Good", "Fair")
 ALLOWED_SORTS = ("popular", "newest", "price_asc", "price_desc")
@@ -36,113 +16,105 @@ ALLOWED_ROLES = ("User", "Admin")
 ALLOWED_REPORT_STATUSES = ("Open", "Reviewed", "Dismissed")
 ALLOWED_SIMULATE_RESULTS = ("success", "fail")
 
-EXPIRY_RE = re.compile(r"^(0[1-9]|1[0-2])/\d{2}$")
-CVV_RE = re.compile(r"^\d{3,4}$")
+
+def clean_str(value):
+    # Metin degilse bos doner, metinse bastaki/sondaki bosluklari siler
+    if isinstance(value, str):
+        return value.strip()
+    return ""
 
 
-def clean_str(value: Any) -> str:
-    return value.strip() if isinstance(value, str) else ""
+def _check_full_name(value, errors):
+    name = clean_str(value)
+    if len(name) < 2 or len(name) > 100:
+        errors["fullName"] = "Ad soyad 2-100 karakter olmalıdır."
 
 
-def _check_full_name(value: Any, errors: dict[str, str]) -> None:
-    s = clean_str(value)
-    if len(s) < AUTH_RULES["fullName"]["min"] or len(s) > AUTH_RULES["fullName"]["max"]:
-        errors["fullName"] = (
-            f"Ad soyad {AUTH_RULES['fullName']['min']}-{AUTH_RULES['fullName']['max']} karakter olmalıdır."
-        )
-
-
-def _check_password(value: Any, errors: dict[str, str], field: str = "password") -> None:
-    if (
-        not isinstance(value, str)
-        or len(value) < AUTH_RULES["password"]["min"]
-        or len(value) > AUTH_RULES["password"]["max"]
-    ):
-        errors[field] = (
-            f"Şifre {AUTH_RULES['password']['min']}-{AUTH_RULES['password']['max']} karakter olmalıdır."
-        )
+def _check_password(value, errors, field="password"):
+    if not isinstance(value, str) or len(value) < 8 or len(value) > 64:
+        errors[field] = "Şifre 8-64 karakter olmalıdır."
     elif not re.search(r"[A-Za-z]", value) or not re.search(r"[0-9]", value):
         errors[field] = "Şifre en az bir harf ve bir rakam içermelidir."
-    elif len(value.encode("utf-8")) > AUTH_RULES["password"]["max_bytes"]:
+    elif len(value.encode("utf-8")) > 72:
         errors[field] = "Şifre çok uzun (bcrypt sınırı)."
 
 
-def validate_register(body: dict[str, Any] | None) -> dict[str, str]:
+def validate_register(body):
     data = body if isinstance(body, dict) else {}
-    errors: dict[str, str] = {}
+    errors = {}
     _check_full_name(data.get("fullName"), errors)
+
     email = clean_str(data.get("email")).lower()
     if not email:
         errors["email"] = "E-posta zorunludur."
-    elif len(email) > AUTH_RULES["email"]["max"] or not EMAIL_RE.match(email):
+    elif len(email) > 150 or not EMAIL_RE.match(email):
         errors["email"] = "Geçerli bir e-posta giriniz."
+
     _check_password(data.get("password"), errors)
     return errors
 
 
-def validate_profile(body: dict[str, Any] | None) -> dict[str, str]:
+def validate_profile(body):
     data = body if isinstance(body, dict) else {}
-    errors: dict[str, str] = {}
+    errors = {}
     _check_full_name(data.get("fullName"), errors)
+
     phone = clean_str(data.get("phone"))
     if phone and not PHONE_RE.match(phone):
         errors["phone"] = "Telefon 10-20 karakter olmalı ve yalnızca rakam, +, (, ), - içerebilir."
-    if len(clean_str(data.get("city"))) > AUTH_RULES["city"]["max"]:
-        errors["city"] = f"Şehir en fazla {AUTH_RULES['city']['max']} karakter olabilir."
-    if len(clean_str(data.get("bio"))) > AUTH_RULES["bio"]["max"]:
-        errors["bio"] = f"Hakkımda en fazla {AUTH_RULES['bio']['max']} karakter olabilir."
+    if len(clean_str(data.get("city"))) > 60:
+        errors["city"] = "Şehir en fazla 60 karakter olabilir."
+    if len(clean_str(data.get("bio"))) > 500:
+        errors["bio"] = "Hakkımda en fazla 500 karakter olabilir."
     return errors
 
 
-def validate_password_change(body: dict[str, Any] | None) -> dict[str, str]:
+def validate_password_change(body):
     data = body if isinstance(body, dict) else {}
-    errors: dict[str, str] = {}
-    current_pw = data.get("currentPassword")
-    if not isinstance(current_pw, str) or not current_pw:
+    errors = {}
+    if not isinstance(data.get("currentPassword"), str) or not data.get("currentPassword"):
         errors["currentPassword"] = "Mevcut şifre zorunludur."
     _check_password(data.get("newPassword"), errors, field="newPassword")
     return errors
 
 
-def parse_positive_int(value: Any) -> int | None:
-    """Pozitif tam sayı döndürür; boşsa None; geçersizse ValueError fırlatır."""
+def parse_positive_int(value):
     if value is None or value == "":
         return None
     if isinstance(value, bool):
-        raise ValueError("Geçersiz tam sayı")
+        raise ValueError("Gecersiz sayi")
     raw = str(value) if isinstance(value, int) else clean_str(value)
     if not INT_RE.match(raw):
-        raise ValueError("Geçersiz tam sayı")
+        raise ValueError("Gecersiz sayi")
     num = int(raw)
     if num <= 0:
-        raise ValueError("Pozitif tam sayı olmalı")
+        raise ValueError("Pozitif olmali")
     return num
 
 
-def parse_price(value: Any) -> float | None:
-    """En fazla 2 ondalıklı sayı döndürür; boşsa None; geçersizse ValueError fırlatır."""
+def parse_price(value):
     if value is None or value == "":
         return None
     if isinstance(value, bool):
-        raise ValueError("Geçersiz fiyat")
+        raise ValueError("Gecersiz fiyat")
     raw = str(value) if isinstance(value, (int, float)) else clean_str(value).replace(",", ".")
     if not PRICE_RE.match(raw):
-        raise ValueError("Geçersiz fiyat formatı")
+        raise ValueError("Gecersiz fiyat")
     num = float(raw)
     if not math.isfinite(num):
-        raise ValueError("Sonlu fiyat olmalı")
+        raise ValueError("Gecersiz fiyat")
     return num
 
 
-def escape_like(value: str) -> str:
-    """SQL LIKE desenindeki özel karakterleri (\\, %, _) güvenli biçimde kaçırır."""
+def escape_like(value):
+    # SQL LIKE aramasindaki %, _ karakterlerini guvenli hale getirir
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-def validate_listing_query(query: dict[str, Any] | None) -> tuple[dict[str, str], dict[str, Any]]:
+def validate_listing_query(query):
     params = query if query is not None else {}
-    errors: dict[str, str] = {}
-    filters: dict[str, Any] = {
+    errors = {}
+    filters = {
         "q": "",
         "categoryId": None,
         "minPrice": None,
@@ -150,27 +122,29 @@ def validate_listing_query(query: dict[str, Any] | None) -> tuple[dict[str, str]
         "city": "",
         "condition": "",
         "sort": "popular",
-        "page": SEARCH_RULES["page"]["default"],
-        "limit": SEARCH_RULES["limit"]["default"],
+        "page": 1,
+        "limit": 24,
     }
 
-    if "q" in params and params.get("q") is not None:
-        q = clean_str(params.get("q"))
-        if len(q) > SEARCH_RULES["q"]["max"]:
-            errors["q"] = f"Arama metni en fazla {SEARCH_RULES['q']['max']} karakter olabilir."
-        else:
-            filters["q"] = q
+    # Arama kelimesi
+    q = clean_str(params.get("q"))
+    if len(q) > 100:
+        errors["q"] = "Arama metni en fazla 100 karakter olabilir."
+    else:
+        filters["q"] = q
 
+    # Kategori
     if params.get("categoryId") not in (None, ""):
         try:
             filters["categoryId"] = parse_positive_int(params.get("categoryId"))
         except ValueError:
             errors["categoryId"] = "Geçerli bir kategori seçiniz."
 
+    # Min / Max fiyat
     if params.get("minPrice") not in (None, ""):
         try:
             min_p = parse_price(params.get("minPrice"))
-            if min_p is None or min_p < SEARCH_RULES["price"]["min"] or min_p > SEARCH_RULES["price"]["max"]:
+            if min_p is None or min_p < 0 or min_p > 10000000:
                 raise ValueError()
             filters["minPrice"] = min_p
         except ValueError:
@@ -179,77 +153,69 @@ def validate_listing_query(query: dict[str, Any] | None) -> tuple[dict[str, str]
     if params.get("maxPrice") not in (None, ""):
         try:
             max_p = parse_price(params.get("maxPrice"))
-            if max_p is None or max_p < SEARCH_RULES["price"]["min"] or max_p > SEARCH_RULES["price"]["max"]:
+            if max_p is None or max_p < 0 or max_p > 10000000:
                 raise ValueError()
             filters["maxPrice"] = max_p
         except ValueError:
             errors["maxPrice"] = "Maksimum fiyat 0 ile 10.000.000 arasında olmalıdır."
 
-    if (
-        filters["minPrice"] is not None
-        and filters["maxPrice"] is not None
-        and filters["minPrice"] > filters["maxPrice"]
-    ):
-        errors["minPrice"] = "Minimum fiyat, maksimum fiyattan büyük olamaz."
+    if filters["minPrice"] is not None and filters["maxPrice"] is not None:
+        if filters["minPrice"] > filters["maxPrice"]:
+            errors["minPrice"] = "Minimum fiyat, maksimum fiyattan büyük olamaz."
 
-    if "city" in params and params.get("city") is not None:
-        city = clean_str(params.get("city"))
-        if len(city) > SEARCH_RULES["city"]["max"]:
-            errors["city"] = f"Şehir en fazla {SEARCH_RULES['city']['max']} karakter olabilir."
-        else:
-            filters["city"] = city
+    # Sehir, durum, siralama
+    city = clean_str(params.get("city"))
+    if len(city) > 60:
+        errors["city"] = "Şehir en fazla 60 karakter olabilir."
+    else:
+        filters["city"] = city
 
-    if params.get("condition") not in (None, ""):
-        cond = clean_str(params.get("condition"))
-        if cond and cond not in ALLOWED_CONDITIONS:
+    cond = clean_str(params.get("condition"))
+    if cond:
+        if cond not in ALLOWED_CONDITIONS:
             errors["condition"] = "Geçersiz ürün durumu seçimi."
         else:
             filters["condition"] = cond
 
-    if params.get("sort") not in (None, ""):
-        sort = clean_str(params.get("sort"))
-        if sort and sort not in ALLOWED_SORTS:
+    sort = clean_str(params.get("sort"))
+    if sort:
+        if sort not in ALLOWED_SORTS:
             errors["sort"] = "Geçersiz sıralama seçeneği."
-        elif sort:
+        else:
             filters["sort"] = sort
 
+    # Sayfalama
     if params.get("page") not in (None, ""):
         try:
             page = parse_positive_int(params.get("page"))
-            if page is None or page < SEARCH_RULES["page"]["min"] or page > SEARCH_RULES["page"]["max"]:
+            if page is None or page < 1 or page > 1000:
                 raise ValueError()
             filters["page"] = page
         except ValueError:
-            errors["page"] = (
-                f"Sayfa numarası {SEARCH_RULES['page']['min']}-{SEARCH_RULES['page']['max']} arasında olmalıdır."
-            )
+            errors["page"] = "Sayfa numarası 1-1000 arasında olmalıdır."
 
     if params.get("limit") not in (None, ""):
         try:
             limit = parse_positive_int(params.get("limit"))
-            if limit is None or limit < SEARCH_RULES["limit"]["min"] or limit > SEARCH_RULES["limit"]["max"]:
+            if limit is None or limit < 1 or limit > 48:
                 raise ValueError()
             filters["limit"] = limit
         except ValueError:
-            errors["limit"] = (
-                f"Sayfa boyutu {SEARCH_RULES['limit']['min']}-{SEARCH_RULES['limit']['max']} arasında olmalıdır."
-            )
+            errors["limit"] = "Sayfa boyutu 1-48 arasında olmalıdır."
 
     return errors, filters
 
 
-def validate_favorite_order(body: dict[str, Any] | None) -> tuple[dict[str, str], list[int]]:
+def validate_favorite_order(body):
     data = body if isinstance(body, dict) else {}
     raw_list = data.get("listingIds")
+
     if not isinstance(raw_list, list) or len(raw_list) == 0:
         return {"listingIds": "Sıralama için en az bir ilan kimliği gönderilmelidir."}, []
-    if len(raw_list) > SEARCH_RULES["reorderMax"]:
-        return {
-            "listingIds": f"Tek seferde en fazla {SEARCH_RULES['reorderMax']} favori sıralanabilir."
-        }, []
+    if len(raw_list) > 200:
+        return {"listingIds": "Tek seferde en fazla 200 favori sıralanabilir."}, []
 
-    seen: set[int] = set()
-    ids: list[int] = []
+    ids = []
     for item in raw_list:
         try:
             lid = parse_positive_int(item)
@@ -257,24 +223,23 @@ def validate_favorite_order(body: dict[str, Any] | None) -> tuple[dict[str, str]
                 raise ValueError()
         except ValueError:
             return {"listingIds": "Tüm ilan kimlikleri pozitif tam sayı olmalıdır."}, []
-        if lid in seen:
+        if lid in ids:
             return {"listingIds": "Aynı ilan kimliği listede birden fazla kez bulunamaz."}, []
-        seen.add(lid)
         ids.append(lid)
+
     return {}, ids
 
 
-def validate_checkout(body: dict[str, Any] | None) -> tuple[dict[str, str], dict[str, str]]:
-    """Simüle ödeme formu doğrulama kuralları (BVA testleri için)."""
+def validate_checkout(body):
+    # Simule odeme formu kontrolleri
     data = body if isinstance(body, dict) else {}
-    errors: dict[str, str] = {}
+    errors = {}
 
     holder = clean_str(data.get("cardHolder"))
     if len(holder) < 2 or len(holder) > 100:
         errors["cardHolder"] = "Kart üzerindeki ad soyad 2-100 karakter olmalıdır."
 
-    raw_card = clean_str(data.get("cardNumber"))
-    digits = re.sub(r"[\s-]", "", raw_card)
+    digits = clean_str(data.get("cardNumber")).replace(" ", "").replace("-", "")
     if not digits.isdigit() or len(digits) != 16:
         errors["cardNumber"] = "Kart numarası 16 haneli rakam olmalıdır."
 
@@ -302,7 +267,7 @@ def validate_checkout(body: dict[str, Any] | None) -> tuple[dict[str, str], dict
     }
 
 
-def validate_banned_word(body: dict[str, Any] | None) -> tuple[dict[str, str], str]:
+def validate_banned_word(body):
     data = body if isinstance(body, dict) else {}
     word = clean_str(data.get("word"))
     if len(word) < 2 or len(word) > 50:
@@ -310,10 +275,10 @@ def validate_banned_word(body: dict[str, Any] | None) -> tuple[dict[str, str], s
     return {}, word
 
 
-def validate_admin_user_update(body: dict[str, Any] | None) -> tuple[dict[str, str], dict[str, Any]]:
+def validate_admin_user_update(body):
     data = body if isinstance(body, dict) else {}
-    errors: dict[str, str] = {}
-    cleaned: dict[str, Any] = {}
+    errors = {}
+    cleaned = {}
 
     if "fullName" in data:
         _check_full_name(data.get("fullName"), errors)
@@ -321,8 +286,8 @@ def validate_admin_user_update(body: dict[str, Any] | None) -> tuple[dict[str, s
 
     if "city" in data:
         city = clean_str(data.get("city"))
-        if len(city) > AUTH_RULES["city"]["max"]:
-            errors["city"] = f"Şehir en fazla {AUTH_RULES['city']['max']} karakter olabilir."
+        if len(city) > 60:
+            errors["city"] = "Şehir en fazla 60 karakter olabilir."
         cleaned["city"] = city or None
 
     if "role" in data:
@@ -332,11 +297,10 @@ def validate_admin_user_update(body: dict[str, Any] | None) -> tuple[dict[str, s
         cleaned["role"] = role
 
     if "isBanned" in data:
-        raw_ban = data.get("isBanned")
-        if not isinstance(raw_ban, bool):
+        if not isinstance(data.get("isBanned"), bool):
             errors["isBanned"] = "Engel durumu boolean (true/false) olmalıdır."
         else:
-            cleaned["isBanned"] = raw_ban
+            cleaned["isBanned"] = data.get("isBanned")
 
     if "banReason" in data:
         reason = clean_str(data.get("banReason"))
@@ -350,9 +314,65 @@ def validate_admin_user_update(body: dict[str, Any] | None) -> tuple[dict[str, s
     return errors, cleaned
 
 
-def validate_report_status(body: dict[str, Any] | None) -> tuple[dict[str, str], str]:
+def validate_report_status(body):
     data = body if isinstance(body, dict) else {}
     status = clean_str(data.get("status"))
     if status not in ALLOWED_REPORT_STATUSES:
         return {"status": "Rapor durumu Open, Reviewed veya Dismissed olmalıdır."}, ""
     return {}, status
+
+
+def validate_listing_payload(body):
+    # Ilan ekleme ve duzenleme dogrulamalari (Eral'in moduluyle uyumlu)
+    data = body if isinstance(body, dict) else {}
+    errors = {}
+
+    title = clean_str(data.get("title"))
+    if len(title) < 5 or len(title) > 100:
+        errors["title"] = "İlan başlığı 5-100 karakter olmalıdır."
+
+    description = clean_str(data.get("description"))
+    if len(description) < 10 or len(description) > 2000:
+        errors["description"] = "İlan açıklaması 10-2000 karakter olmalıdır."
+
+    category_id = None
+    try:
+        category_id = parse_positive_int(data.get("categoryId"))
+        if category_id is None:
+            raise ValueError()
+    except ValueError:
+        errors["categoryId"] = "Geçerli bir kategori seçiniz."
+
+    price = None
+    try:
+        price = parse_price(data.get("price"))
+        if price is None or price <= 0 or price > 10000000:
+            raise ValueError()
+    except ValueError:
+        errors["price"] = "Fiyat 0'dan büyük ve en fazla 10.000.000 ₺ olmalıdır."
+
+    condition = clean_str(data.get("condition")) or "Good"
+    if condition not in ALLOWED_CONDITIONS:
+        errors["condition"] = "Geçersiz ürün durumu seçimi."
+
+    city = clean_str(data.get("city"))
+    if len(city) > 60:
+        errors["city"] = "Şehir en fazla 60 karakter olabilir."
+
+    image_url = clean_str(data.get("imageUrl"))
+    if image_url:
+        lowered = image_url.lower()
+        if len(image_url) > 300:
+            errors["imageUrl"] = "Görsel adresi en fazla 300 karakter olabilir."
+        elif not (lowered.startswith("https://") or lowered.startswith("http://") or lowered.startswith("img/")):
+            errors["imageUrl"] = "Görsel adresi http://, https:// veya img/ ile başlamalıdır."
+
+    return errors, {
+        "title": title,
+        "description": description,
+        "categoryId": category_id,
+        "price": price,
+        "condition": condition,
+        "city": city or None,
+        "imageUrl": image_url or None,
+    }
