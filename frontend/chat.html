@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sohbetlerim - ikinciel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="fav-head">
+      <div class="fav-head-info">
+        <div class="fav-badge-icon" aria-hidden="true">💬</div>
+        <div>
+          <h1>Mesajlarım <span class="fav-total-pill" id="conv-total-pill">0</span></h1>
+          <p>Alıcı ve satıcılarla ilanlar hakkında doğrudan güvenli mesajlaşma yapın.</p>
+        </div>
+      </div>
+      <div class="fav-toolbar">
+        <a class="btn-soft" href="index.html">İlanlara Dön</a>
+      </div>
+    </section>
+
+    <div id="chat-alert" class="alert" role="alert"></div>
+
+    <div id="chat-empty" class="empty-state" hidden>
+      <div class="empty-icon">💬</div>
+      <h3>Henüz bir sohbetiniz yok</h3>
+      <p>İlan detay penceresinden "Satıcıya Mesaj At" butonuna tıklayarak sohbet başlatabilirsiniz.</p>
+      <a class="btn-red" href="index.html">İlanları Keşfet</a>
+    </div>
+
+    <div class="chat-inbox-layout" id="chat-shell" hidden>
+      <aside class="chat-sidebar" id="conv-list" aria-label="Sohbet listesi"></aside>
+
+      <section class="chat-thread-card" aria-label="Aktif sohbet">
+        <div class="chat-thread-head" id="chat-thread-head">
+          <div>
+            <strong id="thread-title">Sohbet seçin</strong>
+            <div class="hint" id="thread-subtitle"></div>
+          </div>
+          <a id="thread-seller-link" class="btn-sm" href="#" hidden>Satıcı Profili</a>
+        </div>
+
+        <div class="chat-thread-messages" id="chat-messages" aria-live="polite"></div>
+
+        <form class="chat-send-form" id="chat-send-form" novalidate>
+          <input type="text" id="chat-input" maxlength="1000" placeholder="Mesajınızı yazın..." aria-label="Mesaj metni" required>
+          <button type="submit" class="btn-red" id="chat-send-btn">Gönder</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/catalog-shared.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
