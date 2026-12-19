@@ -1,158 +1,133 @@
-İkinci El Ürün Alım-Satım Web Platformu 
+# İkinci El Ürün Alım-Satım Web Platformu (`ikinciel`)
 
-Yazılım Kalite Güvence Testi dersi dönem projesi 
+**Yazılım Kalite Güvence Testi** dersi dönem projesi kapsamında geliştirilen, **Python Flask**, **SQLite / SQL Server şeması**, **Vanilla HTML/CSS/JS**, **Pytest** ve **Playwright (Chromium)** tabanlı ikinci el alışveriş platformu.
 
-Projenin Amacı 
+---
 
-Bu projenin amacı, kullanıcıların kullanmadıkları eşyaları güvenli ve kolay bir şekilde satışa sunabildiği; diğer kullanıcıların ise bu ürünleri inceleyip satın alabildiği veya fiyat teklifi verebildiği web tabanlı bir ikinci el alışveriş platformu geliştirmektir. 
+## 1. Projenin Amacı ve QA Kapsamı
 
-Projenin asıl odağı yalnızca yazılım geliştirmek değil, geliştirme süreciyle birlikte yazılım kalite güvence süreçlerini uygulamaktır: 
+Kullanıcıların kullanmadıkları ürünleri satışa sunabildiği; alıcıların arama, filtreleme, favori sıralama, fiyat teklifi, satıcıyla sohbet, sepet ve simüle ödeme yapabildiği; yöneticilerin ise platformu denetleyebildiği web uygulamasıdır.
 
-Tüm işlevler için fonksiyonel testler 
+Kalite güvence kapsamında uygulanan test türleri:
+* **Fonksiyonel Testler:** Tüm modüller için API ve iş akışı doğrulamaları (`pytest -m functional`)
+* **Sınır Değer Analizi (BVA) & Eşdeğerlik Sınıfları:** Kayıt, giriş, ilan CRUD, arama/filtreleme, ödeme ve değerlendirme sınır kontrolleri
+* **Güvenlik Testleri:** SQL Injection, XSS (`textContent` & URL şeması), `401`/`403` yetkilendirme, IDOR ve oturum çerezi bayrakları (`pytest -m security`)
+* **Arayüz & Çapraz Ekran E2E Testleri:** Playwright (Chromium) ile `1280×800`, `768×1024` ve `390×844` responsive doğrulamaları (`pytest -m e2e`)
+* **Regresyon Testleri:** Tüm modüller birleştirildikten sonra koşulan tam test paketi (**117/117 PASS** — bkz. [docs/week4-final-regression-report.md](docs/week4-final-regression-report.md))
 
-Sınır değer analizi ve eşdeğerlik sınıfları 
+---
 
-Farklı tarayıcı ve ekran boyutları için arayüz testleri 
+## 2. Teknoloji Yığını
 
-Temel güvenlik kontrolleri (SQL Injection, XSS, yetkisiz erişim) 
+* **Backend:** Python 3.13+, Flask 3 (`backend/flask_app/`), `Werkzeug` şifre özetleme, `itsdangerous` imzalı `HttpOnly` + `SameSite=Strict` çerez oturumu
+* **Veritabanı:** SQLite (`backend/flask_app/db.py`, `schema.sql` ile uyumlu 14 tablo) + SQL Server T-SQL şeması (`schema.sql`)
+* **Frontend:** Saf HTML5, CSS3 (responsive grid), Vanilla JavaScript (`frontend/`)
+* **Test & Otomasyon:** `pytest`, `pytest-cov`, `playwright` (Chromium)
 
-Kritik senaryoların test otomasyonu ile doğrulanması 
+---
 
-Hata düzeltmeleri sonrası regresyon testleri 
+## 3. Uygulanan Modüller ve Sayfalar
 
-2. Kullanıcı Rolleri 
+### Kullanıcı Tarafı (`10 Sayfa`)
+* **Ana Sayfa (`index.html`):** İlan vitrini, anahtar kelime arama, kategori/fiyat/şehir/durum filtreleme, popülerlik/tarih/fiyat sıralaması, sayfalama ve ilan detay modalı.
+* **Kimlik Doğrulama & Profil (`login.html`, `register.html`, `profile.html`):** Kayıt, giriş, çıkış, profil düzenleme ve şifre değiştirme.
+* **İlan Yönetimi (`my-listings.html`):** İlan ekleme, düzenleme, yumuşak silme (`Deleted`) ve sahiplik kontrolü.
+* **Favorilerim (`favorites.html`):** Favori ekleme/çıkarma, favori sayısı gösterimi ve kullanıcının kendi özel sıralamasını (`FavoriteOrder`) kaydetmesi.
+* **Fiyat Teklifleri (`offers.html`):** İlana teklif gönderme, gelen teklifleri satıcı olarak kabul/reddetme ve gönderilen teklifleri izleme.
+* **Sohbet (`chat.html`):** Alıcı ve satıcı arasında ilan bazlı mesajlaşma (otomatik yasaklı kelime bayraklama entegrasyonlu).
+* **Satıcı Profili (`seller.html`):** Satıcı bilgileri, profil paylaşma butonu, aktif ilanlar, satın alma sonrası 1–5 yıldız puanlama ve satıcı/ilan şikayet bildirimi.
+* **Sepet & Simüle Ödeme (`cart.html`):** Sepet yönetimi, başarılı/başarısız simüle ödeme, satılmış ürün çakışma kontrolü (`409`) ve sipariş geçmişi.
 
- Kullanıcı : Alıcı ve satıcı olarak platformu kullanan kayıtlı üye 
+### Yönetici Paneli (`admin.html` — `Role='Admin'`)
+* Özet KPI kartları
+* Kullanıcı listesi, arama, rol ve engelleme (`IsBanned`) yönetimi
+* Kategori bazlı satış ve ciro raporu
+* Kullanıcı sohbetlerini görüntüleme, yasaklı kelime ekleme/silme, sohbet tarama ve ihlalci engelleme
+* Şikayet/rapor inceleme (`Open` → `Reviewed` / `Dismissed`)
+* Popüler ürün takibi
 
- Yönetici : Kullanıcıları, ilanları, raporları ve içerik denetimini yöneten rol 
+---
 
-3. Temel Modüller ve Özellikler 
+## 4. Kurulum ve Çalıştırma
 
-3.1 Kullanıcı Tarafı 
+### Kurulum
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\playwright.exe install chromium
+```
 
-Kayıt, giriş, çıkış ve profil düzenleme 
+### Uygulamayı Başlatma
+```powershell
+.\.venv\Scripts\python.exe -m backend.flask_app.app
+```
+Tarayıcıdan `http://127.0.0.1:5000` adresini açabilirsiniz. İlk açılışta kategoriler, örnek kullanıcılar ve demo veriler otomatik oluşturulur.
 
-İlan ekleme, düzenleme, silme 
+### Demo Hesapları (`backend/flask_app/seed.py`)
+* **Normal Kullanıcı:** `demo@ikinciel.test` / `Test1234`
+* **Satıcı Hesapları:** `satici1@ikinciel.test`, `satici2@ikinciel.test`, `satici3@ikinciel.test` / `Satici1234`
+* **Admin Hesabı:** `admin@ikinciel.test` / `Admin1234`
 
-Anahtar kelime ile arama; kategori ve fiyata göre filtreleme 
+### Testleri Çalıştırma
+```powershell
+# Tüm testler (Fonksiyonel + Güvenlik + Playwright E2E)
+.\.venv\Scripts\pytest.exe -v
 
-Sıralama (fiyat, tarih, favori sayısı vb.) 
+# Alt kümeler
+.\.venv\Scripts\pytest.exe -m functional -v
+.\.venv\Scripts\pytest.exe -m security -v
+.\.venv\Scripts\pytest.exe -m e2e -v
+```
 
-Favorilere ekleme/çıkarma ve ilan favori sayısının görünmesi 
+---
 
-Favori ürünleri belirleme ve sıralama 
-
-Sepet ve simüle edilmiş ödeme 
-
-Fiyat teklifi verme (satıcı kabul/red) 
-
-Kullanıcılar arası sohbet 
-
-Satıcı profil ekranı ve profil paylaş butonu 
-
-Satıcı puanlama sistemi 
-
-Satıcı / ilan raporlama (kullanıcıyı bildir) 
-
-3.2 Admin Paneli 
-
-Kullanıcı işlemleri (görüntüleme, düzenleme, engelleme) 
-
-Kullanıcılar listesi 
-
-Hangi kategoriden ne satıldı raporu 
-
-Kullanıcı sohbetlerini görüntüleme 
-
-Yasaklı (kısıtlı) kelime analizi ve ihlal eden kullanıcıyı engelleme 
-
-Raporlanan ilan ve satıcıları inceleme 
-
-Favori ürün sıralaması / popüler ürün takibi 
-
-4. Görev Dağılımı 
-
-| Görev / Gereksinim | Sorumlu | Etiket |
-| :--- | :--- | :--- |
-| Proje klasör yapısının ve ana sayfa taslağının oluşturulması | ORTAK | `setup` |
-| Kullanıcı kayıt, giriş ve profil düzenleme modülünün geliştirilmesi | Ömer Faruk Eral | `development` |
-| Kategori ve fiyata göre arama/filtreleme modülünün geliştirilmesi | Muhammed İkbal Acar | `development` |
-| İlan ekleme, düzenleme ve silme modülünün geliştirilmesi | Ömer Faruk Eral | `development` |
-| Favoriler, simüle edilmiş sepet/ödeme ve temel admin panelinin yapılması | Muhammed İkbal Acar | `development` |
-| İlan yönetimi ve sepet akışı için fonksiyonel test senaryolarının yazılması/koşulması | Ömer Faruk Eral | `QA / test` |
-| Kullanıcı giriş/kayıt ve filtreleme için sınır değer analizleri ve UI testleri | Muhammed İkbal Acar | `QA / test` |
-| Hata (bug) raporlama ve düzeltme sonrası regresyon testlerinin yapılması | Ortak | `QA / test` |
-
-5. Haftalık Çalışma Planı (4 Hafta) 
-
-Hafta 1 — Kurulum ve Planlama 
-
-Public GitHub reposunun oluşturulması, ilk commit, klasör yapısı 
-
-Gereksinim dokümanı (docs/requirements.md) ve test planı taslağı 
-
-Veritabanı şeması ve basit arayüz taslakları 
-
-Kullanıcı kayıt/giriş modülünün başlangıcı 
-
-Hafta 2 — Çekirdek Geliştirme 
-
-Profil düzenleme, ilan arama ve filtreleme modülleri 
-
-Favoriler ve favori sayısı gösterimi, sıralama özelliği 
-
-Her modül için test senaryolarının yazılması ve manuel testlerin başlaması 
-
-Hafta 3 — İleri Özellikler ve Test Tasarımı 
-
-Sepet, simüle ödeme, teklif sistemi 
-
-Admin paneli: kullanıcı listesi, kategori satış raporu, sohbet görüntüleme, yasaklı kelime analizi, kullanıcı engelleme 
-
-Satıcı profili, puanlama, profil paylaşma, şikayet/raporlama 
-
-Sınır değer analizleri, tarayıcı (Chrome, Firefox, Edge) testleri 
-
-Temel güvenlik testleri 
-
-Hafta 4 — Otomasyon, Regresyon ve Teslim 
-
-Kritik senaryoların test otomasyonu (kayıt → giriş, ilan ekleme, arama, sepet → ödeme, yetkisiz erişim) 
-
-Hata düzeltmeleri ve regresyon testleri 
-
-Test özet raporu (toplam test, geçen/kalan, hata sayısı ve önem dağılımı) 
-
-README ve dokümanların güncellenmesi, final demo 
-
-6. Kalite Güvence Kapsamı 
-
-| Test Türü | Açıklama |
-| :--- | :--- |
-| Fonksiyonel test | Tüm modüller için test senaryoları (ID, ön koşul, adımlar, beklenen/gerçekleşen sonuç) |
-| Sınır değer analizi | Şifre uzunluğu, fiyat, başlık uzunluğu, görsel boyutu |
-| Arayüz testi | Farklı tarayıcı ve ekran boyutları |
-| Güvenlik testi | SQL Injection, XSS, yetkisiz erişim, şifre saklama |
-| Test otomasyonu | Kritik senaryolar için otomatik testler |
-| Regresyon testi | Hata düzeltmeleri sonrası sistemin kararlılığı |
-
-7. Klasör Yapısı 
+## 5. Klasör Yapısı
 
 ```text
 ├── README.md
+├── pytest.ini
+├── requirements.txt
+├── schema.sql
 ├── docs/
 │   ├── requirements.md
-│   └── test-plan.md
+│   ├── test-plan.md
+│   ├── week3-qa-cross-browser-security.md
+│   ├── week4-final-regression-report.md
+│   └── seed-demo-listings.sql
 ├── backend/
+│   └── flask_app/
+│       ├── __init__.py
+│       ├── app.py
+│       ├── auth_utils.py
+│       ├── db.py
+│       ├── seed.py
+│       ├── validators.py
+│       └── routes/
+│           ├── admin.py
+│           ├── auth.py
+│           ├── cart.py
+│           ├── categories.py
+│           ├── favorites.py
+│           ├── listings.py
+│           ├── messages.py
+│           ├── offers.py
+│           └── sellers.py
 ├── frontend/
+│   ├── index.html, login.html, register.html, profile.html
+│   ├── my-listings.html, favorites.html, cart.html
+│   ├── offers.html, chat.html, seller.html, admin.html
+│   ├── css/style.css
+│   ├── img/hero.svg
+│   └── js/
 └── tests/
+    ├── conftest.py
     ├── functional/
-    ├── e2e/
-    └── security/
+    ├── security/
+    └── e2e/
 ```
 
-8. Ekip 
+---
 
-Ömer Faruk Eral 
-
-Muhammed İkbal Acar 
+## 6. Ekip
+* **Ömer Faruk Eral**
+* **Muhammed İkbal Acar**

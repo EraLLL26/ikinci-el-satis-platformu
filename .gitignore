@@ -10,3 +10,4 @@ htmlcov/
 .env
 test-results/
 playwright-report/
+debug.log
