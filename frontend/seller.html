@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Satıcı Profili - ikinciel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <div id="seller-alert" class="alert" role="alert"></div>
+
+    <div id="seller-missing" class="empty-state" hidden>
+      <div class="empty-icon">👤</div>
+      <h3>Satıcı profili bulunamadı</h3>
+      <p>Bağlantı geçersiz olabilir veya satıcı hesabı kaldırılmış olabilir.</p>
+      <a class="btn-red" href="index.html">Ana Sayfaya Dön</a>
+    </div>
+
+    <div id="seller-shell" hidden>
+      <section class="profile-head">
+        <div class="avatar" id="seller-avatar">?</div>
+        <div style="flex:1">
+          <h1 id="seller-name">Satıcı</h1>
+          <p id="seller-meta"></p>
+          <p id="seller-bio"></p>
+          <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <span class="seller-rating-pill" id="seller-rating-pill">★ 0.0 / 5 (0 değerlendirme)</span>
+            <button type="button" class="btn-soft" id="share-profile-btn">🔗 Profili Paylaş</button>
+            <button type="button" class="btn-sm btn-sm-danger" id="report-seller-toggle">🚩 Satıcıyı Bildir</button>
+          </div>
+          <div id="share-status" class="hint" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="card" id="report-seller-card" hidden style="margin-bottom:20px;">
+        <h2>Satıcıyı Şikayet Et / Bildir</h2>
+        <div id="report-seller-alert" class="alert" role="alert"></div>
+        <form id="report-seller-form" novalidate>
+          <div class="form-group">
+            <label for="report-seller-reason">Şikayet Nedeni</label>
+            <textarea id="report-seller-reason" maxlength="500" placeholder="Şikayet nedeninizi en az 10 karakter yazın..."></textarea>
+            <small class="error" data-for="reason"></small>
+          </div>
+          <button type="submit" class="btn-sm btn-sm-danger" id="report-seller-submit">Şikayeti Gönder</button>
+        </form>
+      </section>
+
+      <div class="seller-layout">
+        <section>
+          <div class="section-head" style="margin-top:0">
+            <h2>Satıcının Aktif İlanları</h2>
+            <span id="seller-listings-count">0 ilan</span>
+          </div>
+          <div id="seller-listings" class="fav-list"></div>
+        </section>
+
+        <section>
+          <div class="card" id="review-card" hidden style="margin-bottom:18px;">
+            <h2>Satıcıyı Puanla</h2>
+            <div id="review-alert" class="alert" role="alert"></div>
+            <form id="review-form" class="review-form" novalidate>
+              <div class="form-group">
+                <label for="review-order-item">Satın Aldığınız Ürün</label>
+                <select id="review-order-item" name="orderItemId" required></select>
+                <small class="error" data-for="orderItemId"></small>
+              </div>
+              <div class="form-group">
+                <label for="review-rating">Puan (1–5)</label>
+                <select id="review-rating" name="rating">
+                  <option value="5">5 - Çok İyi</option>
+                  <option value="4">4 - İyi</option>
+                  <option value="3">3 - Orta</option>
+                  <option value="2">2 - Zayıf</option>
+                  <option value="1">1 - Kötü</option>
+                </select>
+                <small class="error" data-for="rating"></small>
+              </div>
+              <div class="form-group">
+                <label for="review-comment">Yorum (Opsiyonel)</label>
+                <textarea id="review-comment" name="comment" maxlength="500" placeholder="Alışveriş deneyiminizi paylaşın..."></textarea>
+                <small class="error" data-for="comment"></small>
+              </div>
+              <button type="submit" class="btn" id="review-submit-btn">Değerlendirmeyi Kaydet</button>
+            </form>
+          </div>
+
+          <div class="section-head" style="margin-top:0">
+            <h2>Alıcı Değerlendirmeleri</h2>
+            <span id="seller-reviews-count">0 yorum</span>
+          </div>
+          <div id="seller-reviews"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/catalog-shared.js"></script>
+  <script src="js/seller.js"></script>
+</body>
+</html>

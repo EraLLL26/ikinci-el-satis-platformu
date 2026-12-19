@@ -18,6 +18,7 @@ from .routes.favorites import favorites_bp
 from .routes.listings import listings_bp
 from .routes.messages import messages_bp
 from .routes.offers import offers_bp
+from .routes.sellers import reports_bp, sellers_bp
 from .seed import seed_database
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
@@ -53,6 +54,8 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     app.register_blueprint(admin_bp)
     app.register_blueprint(offers_bp)
     app.register_blueprint(messages_bp)
+    app.register_blueprint(sellers_bp)
+    app.register_blueprint(reports_bp)
 
     # Güvenlik başlıkları
     @app.after_request
