@@ -208,6 +208,8 @@ async function renderNav() {
       box.insertBefore(mk('🛡 Admin', 'admin.html', 'btn-admin-nav'), sell);
     }
     box.insertBefore(mk('📦 İlanlarım', 'my-listings.html', 'btn-fav-nav'), sell);
+    box.insertBefore(mk('🤝 Teklifler', 'offers.html', 'btn-fav-nav'), sell);
+    box.insertBefore(mk('💬 Sohbet', 'chat.html', 'btn-fav-nav'), sell);
     box.insertBefore(mk('🛒 Sepet', 'cart.html', 'btn-fav-nav'), sell);
     box.insertBefore(mk('♥ Favorilerim', 'favorites.html', 'btn-fav-nav'), sell);
     box.insertBefore(mk('👤 ' + (me.fullName || 'Profilim').split(' ')[0], 'profile.html', 'btn-soft'), sell);

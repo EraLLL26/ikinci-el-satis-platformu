@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiyat Teklifleri - ikinciel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <section class="fav-head">
+      <div class="fav-head-info">
+        <div class="fav-badge-icon" aria-hidden="true">🤝</div>
+        <div>
+          <h1>Fiyat Teklifleri</h1>
+          <p>İlanlarına gelen teklifleri kabul/reddet veya gönderdiğin tekliflerin durumunu takip et.</p>
+        </div>
+      </div>
+      <div class="fav-toolbar">
+        <a class="btn-soft" href="index.html">İlanlara Dön</a>
+      </div>
+    </section>
+
+    <div id="offers-alert" class="alert" role="alert"></div>
+
+    <nav class="admin-tabs" role="tablist" aria-label="Teklif sekmeleri">
+      <button type="button" class="admin-tab active" data-tab="received" role="tab">Gelen Teklifler <span id="received-count-pill">(0)</span></button>
+      <button type="button" class="admin-tab" data-tab="sent" role="tab">Gönderdiğim Teklifler <span id="sent-count-pill">(0)</span></button>
+    </nav>
+
+    <section id="pane-received" class="admin-pane">
+      <div id="received-list" class="fav-list" aria-live="polite"></div>
+      <div id="received-empty" class="empty-state" hidden>
+        <div class="empty-icon">📥</div>
+        <h3>Henüz gelen fiyat teklifi yok</h3>
+        <p>Alıcılar ilan detay sayfasından fiyat teklifi gönderdiğinde burada listelenir.</p>
+      </div>
+    </section>
+
+    <section id="pane-sent" class="admin-pane" hidden>
+      <div id="sent-list" class="fav-list" aria-live="polite"></div>
+      <div id="sent-empty" class="empty-state" hidden>
+        <div class="empty-icon">📤</div>
+        <h3>Henüz fiyat teklifi göndermedin</h3>
+        <p>Beğendiğin bir ilana tıklayıp satıcıya fiyat teklifi gönderebilirsin.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/catalog-shared.js"></script>
+  <script src="js/offers.js"></script>
+</body>
+</html>

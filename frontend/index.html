@@ -125,10 +125,23 @@
             <div><dt>Yayınlanma</dt><dd id="modal-date"></dd></div>
             <div><dt>Favori</dt><dd id="modal-fav-text"></dd></div>
           </dl>
+          <div class="modal-offer-box" id="modal-offer-box">
+            <label for="modal-offer-price" class="sr-only">Teklif tutarı</label>
+            <input type="number" id="modal-offer-price" min="1" max="10000000" step="1" placeholder="Teklifin (₺)">
+            <button type="button" class="btn-soft" id="modal-offer-btn">Teklif Ver</button>
+          </div>
           <div class="modal-actions">
             <button type="button" class="btn" id="modal-cart-btn">🛒 Sepete Ekle</button>
             <button type="button" class="btn-soft modal-fav-btn-inline" id="modal-fav-btn">♡ Favorilere Ekle</button>
             <a class="btn-soft modal-fav-link" href="favorites.html">Favorilerim</a>
+          </div>
+          <div class="modal-extra-actions" id="modal-extra-actions">
+            <button type="button" class="btn-sm" id="modal-chat-btn">💬 Satıcıya Mesaj At</button>
+            <button type="button" class="btn-sm btn-sm-danger" id="modal-report-toggle">🚩 İlanı Bildir</button>
+          </div>
+          <div class="modal-report-box" id="modal-report-box" hidden>
+            <textarea id="modal-report-reason" maxlength="500" placeholder="Şikayet nedeninizi en az 10 karakter yazın..."></textarea>
+            <button type="button" class="btn-sm btn-sm-danger" id="modal-report-submit">Şikayeti Gönder</button>
           </div>
         </div>
       </div>

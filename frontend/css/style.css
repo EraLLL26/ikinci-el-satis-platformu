@@ -286,15 +286,48 @@ textarea { resize: vertical; min-height: 96px; }
 
 /* ===== İlanlarım / İlan Ver (Hafta 3) ===== */
 .my-listings-layout { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; align-items: start; }
-.listing-form-card select { width: 100%; height: 44px; padding: 0 12px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; background: #fff; }
+.listing-form-card select, .review-form select { width: 100%; height: 44px; padding: 0 12px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; background: #fff; }
 .listing-form-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+
+/* ===== Hafta 4: Teklifler, Sohbet, Satıcı Profili ===== */
+.seller-inline-link { color: var(--primary); font-weight: 700; text-decoration: underline; }
+.modal-offer-box { display: flex; gap: 8px; align-items: center; }
+.modal-offer-box input { flex: 1; padding: 10px 12px; min-width: 0; }
+.modal-offer-box .btn-soft { height: 42px; padding: 0 18px; }
+.modal-extra-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.modal-report-box { display: flex; flex-direction: column; gap: 8px; background: #fff5f5; border: 1px solid #f5c2c7; border-radius: 12px; padding: 10px; }
+.modal-report-box textarea { min-height: 70px; }
+
+.chat-inbox-layout { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
+.chat-sidebar { display: flex; flex-direction: column; gap: 8px; }
+.chat-conv-item { text-align: left; width: 100%; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.chat-conv-item:hover { border-color: var(--primary); }
+.chat-conv-item.active { border-color: var(--primary); background: var(--primary-soft); }
+.chat-conv-title { font-weight: 700; font-size: 0.92rem; }
+.chat-conv-meta { font-size: 0.78rem; color: var(--muted); }
+.chat-conv-preview { font-size: 0.82rem; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-thread-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; display: flex; flex-direction: column; min-height: 440px; overflow: hidden; }
+.chat-thread-head { padding: 14px 18px; background: var(--soft); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chat-thread-messages { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
+.chat-bubble { max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 0.9rem; line-height: 1.45; border: 1px solid var(--border); background: #fafafa; align-self: flex-start; }
+.chat-bubble-mine { align-self: flex-end; background: var(--primary-soft); border-color: #ffd0d6; }
+.chat-bubble-meta { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.chat-send-form { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border); background: #fff; }
+.chat-send-form input { flex: 1; min-width: 0; }
+.chat-send-form .btn-red { height: 44px; }
+
+.seller-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; align-items: start; }
+.seller-rating-pill { display: inline-flex; align-items: center; gap: 6px; background: #fff4e5; color: #b26a00; font-weight: 800; padding: 5px 12px; border-radius: 999px; font-size: 0.88rem; }
+.review-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+.review-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.review-stars { color: #e69500; font-weight: 800; }
 
 /* ===== Tablet & Mobil ===== */
 @media (max-width: 1020px) {
   .filter-grid { grid-template-columns: repeat(3, 1fr); }
   .filter-actions { grid-column: span 3; }
   .filter-actions button { flex: 1; }
-  .cart-layout, .my-listings-layout { grid-template-columns: 1fr; }
+  .cart-layout, .my-listings-layout, .chat-inbox-layout, .seller-layout { grid-template-columns: 1fr; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
 }
 

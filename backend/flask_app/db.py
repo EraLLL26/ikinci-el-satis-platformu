@@ -92,6 +92,16 @@ CREATE TABLE IF NOT EXISTS OrderItems (
     PriceAtSale   REAL NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS Offers (
+    OfferId       INTEGER PRIMARY KEY AUTOINCREMENT,
+    ListingId     INTEGER NOT NULL REFERENCES Listings(ListingId),
+    BuyerId       INTEGER NOT NULL REFERENCES Users(UserId),
+    OfferedPrice  REAL NOT NULL CHECK (OfferedPrice > 0),
+    Status        TEXT NOT NULL DEFAULT 'Pending' CHECK (Status IN ('Pending', 'Accepted', 'Rejected')),
+    CreatedAt     TEXT NOT NULL DEFAULT (datetime('now')),
+    RespondedAt   TEXT NULL
+);
+
 CREATE TABLE IF NOT EXISTS Conversations (
     ConversationId INTEGER PRIMARY KEY AUTOINCREMENT,
     ListingId      INTEGER NOT NULL REFERENCES Listings(ListingId),
@@ -112,6 +122,18 @@ CREATE TABLE IF NOT EXISTS Messages (
 );
 
 CREATE INDEX IF NOT EXISTS IX_Messages_Conv ON Messages(ConversationId, SentAt);
+
+CREATE TABLE IF NOT EXISTS SellerReviews (
+    ReviewId     INTEGER PRIMARY KEY AUTOINCREMENT,
+    SellerId     INTEGER NOT NULL REFERENCES Users(UserId),
+    ReviewerId   INTEGER NOT NULL REFERENCES Users(UserId),
+    OrderItemId  INTEGER NOT NULL REFERENCES OrderItems(OrderItemId),
+    Rating       INTEGER NOT NULL CHECK (Rating BETWEEN 1 AND 5),
+    Comment      TEXT NULL,
+    CreatedAt    TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (OrderItemId),
+    CHECK (SellerId <> ReviewerId)
+);
 
 CREATE TABLE IF NOT EXISTS Reports (
     ReportId          INTEGER PRIMARY KEY AUTOINCREMENT,

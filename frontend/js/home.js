@@ -54,6 +54,15 @@ const modalDate = document.getElementById('modal-date');
 const modalFavText = document.getElementById('modal-fav-text');
 const modalFavBtn = document.getElementById('modal-fav-btn');
 const modalCartBtn = document.getElementById('modal-cart-btn');
+const modalOfferBox = document.getElementById('modal-offer-box');
+const modalOfferPrice = document.getElementById('modal-offer-price');
+const modalOfferBtn = document.getElementById('modal-offer-btn');
+const modalExtraActions = document.getElementById('modal-extra-actions');
+const modalChatBtn = document.getElementById('modal-chat-btn');
+const modalReportToggle = document.getElementById('modal-report-toggle');
+const modalReportBox = document.getElementById('modal-report-box');
+const modalReportReason = document.getElementById('modal-report-reason');
+const modalReportSubmit = document.getElementById('modal-report-submit');
 
 function readUrlIntoState() {
   const params = new URLSearchParams(location.search);
@@ -470,10 +479,28 @@ async function openDetailModal(summaryItem) {
   modalPrice.textContent = formatPrice(item.price);
   modalTitle.textContent = item.title;
   modalDesc.textContent = item.description || 'Satıcı ek açıklama girmemiş.';
-  modalSeller.textContent = item.sellerName || 'Kayıtlı Satıcı';
+  modalSeller.textContent = '';
+  if (item.sellerId) {
+    const sellerLink = document.createElement('a');
+    sellerLink.href = 'seller.html?id=' + encodeURIComponent(item.sellerId);
+    sellerLink.className = 'seller-inline-link';
+    sellerLink.textContent = (item.sellerName || 'Kayıtlı Satıcı') + ' →';
+    modalSeller.appendChild(sellerLink);
+  } else {
+    modalSeller.textContent = item.sellerName || 'Kayıtlı Satıcı';
+  }
   modalCity.textContent = item.city || 'Belirtilmemiş';
   modalDate.textContent = formatRelativeDate(item);
   updateModalFavUi(item);
+
+  const isOwn = state.me && item.sellerId === state.me.id;
+  if (modalOfferBox) {
+    modalOfferBox.hidden = Boolean(isOwn);
+    if (modalOfferPrice) modalOfferPrice.value = '';
+  }
+  if (modalExtraActions) modalExtraActions.hidden = Boolean(isOwn);
+  if (modalReportBox) modalReportBox.hidden = true;
+  if (modalReportReason) modalReportReason.value = '';
 
   modalEl.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -599,6 +626,95 @@ modalFavBtn.addEventListener('click', () => {
 if (modalCartBtn) {
   modalCartBtn.addEventListener('click', () => {
     if (state.activeModalItem) handleCartAction(state.activeModalItem);
+  });
+}
+if (modalOfferBtn) {
+  modalOfferBtn.addEventListener('click', async () => {
+    const item = state.activeModalItem;
+    if (!item) return;
+    if (!state.me) {
+      showToast('Teklif vermek için giriş yapmalısınız.', 'error');
+      setTimeout(() => { location.href = 'login.html'; }, 900);
+      return;
+    }
+    const offeredPrice = modalOfferPrice.value.trim();
+    if (!offeredPrice || Number(offeredPrice) <= 0) {
+      showToast('Geçerli bir teklif tutarı girin.', 'error');
+      return;
+    }
+    modalOfferBtn.disabled = true;
+    try {
+      const res = await api('/offers', {
+        method: 'POST',
+        body: { listingId: item.id, offeredPrice: Number(offeredPrice) },
+      });
+      modalOfferPrice.value = '';
+      showToast(res.message || 'Fiyat teklifiniz iletildi.', 'success');
+    } catch (err) {
+      if (err.status === 401) { location.href = 'login.html'; return; }
+      const msg = Object.values(err.errors || {})[0] || err.message;
+      showToast(msg || 'Teklif gönderilemedi.', 'error');
+    } finally {
+      modalOfferBtn.disabled = false;
+    }
+  });
+}
+if (modalChatBtn) {
+  modalChatBtn.addEventListener('click', async () => {
+    const item = state.activeModalItem;
+    if (!item) return;
+    if (!state.me) {
+      showToast('Mesaj göndermek için giriş yapmalısınız.', 'error');
+      setTimeout(() => { location.href = 'login.html'; }, 900);
+      return;
+    }
+    modalChatBtn.disabled = true;
+    try {
+      const res = await api('/conversations', { method: 'POST', body: { listingId: item.id } });
+      location.href = 'chat.html?conversationId=' + encodeURIComponent(res.conversation.conversationId);
+    } catch (err) {
+      if (err.status === 401) { location.href = 'login.html'; return; }
+      showToast(err.message || 'Sohbet başlatılamadı.', 'error');
+      modalChatBtn.disabled = false;
+    }
+  });
+}
+if (modalReportToggle && modalReportBox) {
+  modalReportToggle.addEventListener('click', () => {
+    if (!state.me) {
+      showToast('Şikayet bildirmek için giriş yapmalısınız.', 'error');
+      setTimeout(() => { location.href = 'login.html'; }, 900);
+      return;
+    }
+    modalReportBox.hidden = !modalReportBox.hidden;
+    if (!modalReportBox.hidden && modalReportReason) modalReportReason.focus();
+  });
+}
+if (modalReportSubmit) {
+  modalReportSubmit.addEventListener('click', async () => {
+    const item = state.activeModalItem;
+    if (!item) return;
+    const reason = modalReportReason.value.trim();
+    if (reason.length < 10) {
+      showToast('Şikayet açıklaması en az 10 karakter olmalıdır.', 'error');
+      return;
+    }
+    modalReportSubmit.disabled = true;
+    try {
+      const res = await api('/reports', {
+        method: 'POST',
+        body: { reportedListingId: item.id, reason },
+      });
+      modalReportReason.value = '';
+      modalReportBox.hidden = true;
+      showToast(res.message || 'Bildiriminiz alındı.', 'success');
+    } catch (err) {
+      if (err.status === 401) { location.href = 'login.html'; return; }
+      const msg = Object.values(err.errors || {})[0] || err.message;
+      showToast(msg || 'Şikayet gönderilemedi.', 'error');
+    } finally {
+      modalReportSubmit.disabled = false;
+    }
   });
 }
 

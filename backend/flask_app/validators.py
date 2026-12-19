@@ -43,6 +43,7 @@ ALLOWED_FAV_SORTS = ("custom", "popular", "newest", "price_asc", "price_desc")
 ALLOWED_ROLES = ("User", "Admin")
 ALLOWED_REPORT_STATUSES = ("Open", "Reviewed", "Dismissed")
 ALLOWED_SIMULATE_RESULTS = ("success", "fail")
+ALLOWED_OFFER_ACTIONS = ("Accepted", "Rejected")
 
 EXPIRY_RE = re.compile(r"^(0[1-9]|1[0-2])/\d{2}$")
 CVV_RE = re.compile(r"^\d{3,4}$")
@@ -426,4 +427,106 @@ def validate_listing_payload(body: dict[str, Any] | None) -> tuple[dict[str, str
         "condition": condition,
         "city": city or None,
         "imageUrl": image_url or None,
+    }
+
+
+def validate_offer_payload(body: dict[str, Any] | None) -> tuple[dict[str, str], dict[str, Any]]:
+    data = body if isinstance(body, dict) else {}
+    errors: dict[str, str] = {}
+
+    listing_id: int | None = None
+    try:
+        listing_id = parse_positive_int(data.get("listingId"))
+        if listing_id is None:
+            raise ValueError()
+    except ValueError:
+        errors["listingId"] = "Geçerli bir ilan seçiniz."
+
+    offered_price: float | None = None
+    try:
+        offered_price = parse_price(data.get("offeredPrice"))
+        if offered_price is None or offered_price <= 0 or offered_price > 10_000_000:
+            raise ValueError()
+    except ValueError:
+        errors["offeredPrice"] = "Teklif tutarı 0'dan büyük ve en fazla 10.000.000 ₺ olmalıdır."
+
+    return errors, {"listingId": listing_id, "offeredPrice": offered_price}
+
+
+def validate_offer_response(body: dict[str, Any] | None) -> tuple[dict[str, str], str]:
+    data = body if isinstance(body, dict) else {}
+    status = clean_str(data.get("status") or data.get("action"))
+    if status not in ALLOWED_OFFER_ACTIONS:
+        return {"status": "Teklif yanıtı yalnızca Accepted veya Rejected olabilir."}, ""
+    return {}, status
+
+
+def validate_chat_message(body: dict[str, Any] | None) -> tuple[dict[str, str], str]:
+    data = body if isinstance(body, dict) else {}
+    msg = clean_str(data.get("body"))
+    if len(msg) < 1 or len(msg) > 1000:
+        return {"body": "Mesaj 1-1000 karakter arasında olmalıdır."}, ""
+    return {}, msg
+
+
+def validate_seller_review(body: dict[str, Any] | None) -> tuple[dict[str, str], dict[str, Any]]:
+    data = body if isinstance(body, dict) else {}
+    errors: dict[str, str] = {}
+
+    order_item_id: int | None = None
+    try:
+        order_item_id = parse_positive_int(data.get("orderItemId"))
+        if order_item_id is None:
+            raise ValueError()
+    except ValueError:
+        errors["orderItemId"] = "Geçerli bir sipariş kalemi seçiniz."
+
+    rating: int | None = None
+    try:
+        rating = parse_positive_int(data.get("rating"))
+        if rating is None or rating < 1 or rating > 5:
+            raise ValueError()
+    except ValueError:
+        errors["rating"] = "Puan 1 ile 5 arasında tam sayı olmalıdır."
+
+    comment = clean_str(data.get("comment"))
+    if len(comment) > 500:
+        errors["comment"] = "Yorum en fazla 500 karakter olabilir."
+
+    return errors, {"orderItemId": order_item_id, "rating": rating, "comment": comment or None}
+
+
+def validate_report_create(body: dict[str, Any] | None) -> tuple[dict[str, str], dict[str, Any]]:
+    data = body if isinstance(body, dict) else {}
+    errors: dict[str, str] = {}
+
+    reported_user_id: int | None = None
+    if data.get("reportedUserId") not in (None, ""):
+        try:
+            reported_user_id = parse_positive_int(data.get("reportedUserId"))
+            if reported_user_id is None:
+                raise ValueError()
+        except ValueError:
+            errors["reportedUserId"] = "Geçersiz kullanıcı kimliği."
+
+    reported_listing_id: int | None = None
+    if data.get("reportedListingId") not in (None, ""):
+        try:
+            reported_listing_id = parse_positive_int(data.get("reportedListingId"))
+            if reported_listing_id is None:
+                raise ValueError()
+        except ValueError:
+            errors["reportedListingId"] = "Geçersiz ilan kimliği."
+
+    if reported_user_id is None and reported_listing_id is None and "reportedUserId" not in errors and "reportedListingId" not in errors:
+        errors["target"] = "Şikayet edilecek kullanıcı veya ilan belirtilmelidir."
+
+    reason = clean_str(data.get("reason"))
+    if len(reason) < 10 or len(reason) > 500:
+        errors["reason"] = "Şikayet açıklaması 10-500 karakter olmalıdır."
+
+    return errors, {
+        "reportedUserId": reported_user_id,
+        "reportedListingId": reported_listing_id,
+        "reason": reason,
     }
